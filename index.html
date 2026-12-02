@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INSEDE · Estudio socioeconómico</title>
+<meta name="theme-color" content="#0196DB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="INSEDE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="drive.js"></script>
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--tx:#1b2631;--mut:#5b6b7b;--ln:#d2dce6;--az:#0196DB;--ok:#1b8a4b;--bad:#c93b3b;--sh:0 1px 3px rgba(20,40,60,.12);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161e;--card:#17222d;--tx:#e6edf3;--mut:#9aaebf;--ln:#2a3a49;--ok:#4cc27f;--bad:#ff7b7b;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161e;--card:#17222d;--tx:#e6edf3;--mut:#9aaebf;--ln:#2a3a49;--ok:#4cc27f;--bad:#ff7b7b;--sh:none;color-scheme:dark}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--az);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--az);color:#fff}
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.logo{background:#fff;border-radius:10px;padding:4px 6px;display:flex}.logo svg{height:30px;width:auto}
+.tt{display:flex;flex-direction:column;line-height:1.15}.tt small{opacity:.9}
+.sv{margin-left:auto;font-size:13px;opacity:.95}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none}
+#chips button{flex:none;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;background:rgba(255,255,255,.2);color:#fff}
+#chips button.on{background:#fff;color:var(--az);font-weight:600}
+.bar{height:4px;background:rgba(255,255,255,.3)}.bar i{display:block;height:100%;background:#fff;width:0;transition:width .25s}
+main{max-width:760px;margin:0 auto;padding:14px 14px 180px}
+h2{margin:6px 0 12px;font-size:22px}h3{margin:0 0 10px;font-size:17px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:var(--sh)}
+.campo{margin:0 0 12px}.campo label{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+input,select,textarea{width:100%;min-height:48px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--az);border-color:var(--az)}
+.dos{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pre{display:flex;align-items:center;gap:6px}.pre span{color:var(--mut)}
+.mon{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin:0 0 8px}.mon label{margin:0;color:var(--tx)}.mon .esp{grid-column:1/-1;width:100%;box-sizing:border-box;min-width:0}
+details{background:var(--card);border-radius:14px;margin:0 0 12px;box-shadow:var(--sh);padding:0 14px}
+summary{display:flex;justify-content:space-between;gap:8px;padding:14px 0;font-weight:600;cursor:pointer}
+details[open] summary{border-bottom:1px solid var(--ln);margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.sec,.pri{min-height:48px;border-radius:12px;padding:0 18px;border:1px solid var(--az);background:var(--card);color:var(--az);font-weight:600}
+.pri{background:var(--az);color:#fff}.add{width:100%;margin:0 0 14px}
+button:disabled{opacity:.4}.campo.bad input{border-color:var(--bad)}.ayuda{color:var(--ok);font-size:13px;margin-top:4px}.ayuda:empty{display:none}.dl{display:flex;gap:6px}.lnk2{border:1px solid var(--az);background:none;color:var(--az);border-radius:8px;padding:6px 12px;font-weight:600}.chk{flex-wrap:wrap;gap:6px}.ck{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--tx);font-size:16px}.ck input{width:22px;height:22px;flex:none;margin:0}.campo .pre input{flex:1;min-width:0}.tc{display:flex;justify-content:space-between;align-items:center;font-weight:600}.sub{margin:18px 4px 8px;font-size:16px}.fecha3{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:8px}.fl{font-weight:600;color:var(--tx)}.avisoF{background:#fdecec;border:1px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px}.avisoF ul{margin:6px 0 4px 18px;padding:0}.mon.bad label{color:var(--bad)}.mon.bad input,.campo.bad select,.campo.bad textarea,.campo.bad input{border-color:var(--bad)}.errm{color:var(--bad);font-size:13px;margin-top:4px}.errm:empty{display:none}.lnk{border:0;background:none;color:var(--bad);padding:8px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:8}
+.nav{display:flex;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto}.nav button{flex:1}
+.tot{max-width:760px;margin:0 auto 8px;font-size:13px}.tot .tr{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;padding:2px 0}.tot b{font-size:14px}.tot .dt{font-size:11.5px;color:var(--mut)}.tot .dt b{color:var(--tx);font-size:12px}.tot .tr{flex-wrap:nowrap;gap:8px;align-items:baseline}.tot .bl{white-space:nowrap}
+.tot[hidden]{display:none}.tot .neg b{color:var(--bad)}.tot .pos b{color:var(--ok)}
+table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;font-weight:600}
+.ok{color:var(--ok)}.pen{color:var(--mut)}.neg{color:var(--bad)}.pos{color:var(--ok)}
+.chk{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ln)}
+.nota{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.35}.nota.mal{color:var(--bad)}.prg{height:8px;border-radius:6px;background:var(--ln);overflow:hidden;margin:2px 0 6px}.prg i{display:block;height:100%;background:var(--az)}h4.sub2{margin:14px 0 8px;font-size:14px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0 12px}.foto{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--ln);background:var(--bg)}.foto img{display:block;width:100%;height:96px;object-fit:cover}.foto span{display:block;font-size:11px;padding:4px 6px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foto button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;width:28px;height:28px;background:rgba(0,0,0,.6);color:#fff;font-weight:700}
+.est{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid var(--ln)}.est small{display:block;color:var(--mut)}
+</style></head><body>
+<header><div class="top"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="447.42 53.80 399.38 354.71" aria-hidden="true">
+
+<defs></defs>
+<path d="M457.42 398.04C457.58 393.22 465.35 383.83 468.52 379.94C482.15 363.2 500.86 351.39 520.19 342.27C574.2 316.8 633.34 305.32 690.68 289.93C709.87 284.78 729.17 279.56 747.78 272.53C768.28 264.79 797.92 253.58 811.76 236.01C817.12 229.19 820.03 221.53 818.33 212.75C817.9 210.52 817.37 208.35 815.58 206.84C813.29 210.59 813.44 216.75 810.19 221.94C802.58 234.09 788.13 243.05 775.38 248.97C771.13 250.94 766.29 254.55 761.42 254.07C761.36 250.11 764.12 246.39 765.52 242.77C767.68 237.2 768.99 231.14 769.24 225.16C770.02 206.3 763.56 191.67 750.7 178.22C747.26 174.62 738.46 168.84 736.8 166.42C740.83 165.14 745.51 167.12 749.44 168.15C759.17 170.69 768.81 173.57 778.01 177.74C790.4 183.35 802.91 190.09 812.67 199.75C814.14 201.2 815.24 202.94 816.63 204.45C818.31 206.28 820.2 207.87 821.78 209.8C828.87 218.46 833.22 229.53 835.1 240.48C836.8 250.36 836.6 259.95 834.28 269.7C832.27 278.19 828.93 286.42 824.54 293.96C805.96 325.95 776.65 342.53 742.92 355.01C684.75 376.52 612.37 379.16 550.81 385.39C543.21 386.16 535.6 386.75 528.01 387.6C513.51 389.22 499.09 391.31 484.67 393.59C479.99 394.32 475.34 395.27 470.71 396.3C467.29 397.05 463.77 398.18 460.26 398.43C459.26 398.51 458.37 398.34 457.42 398.04Z" fill="#696969" fill-rule="evenodd"/>
+<path d="M833 64.42C832.77 65.4 832.5 66.32 831.9 67.15C831.22 68.11 822.37 76.92 820.98 78.23C814.58 84.23 808.58 90.76 802.47 97.06C799.58 100.04 796.47 102.85 793.64 105.89C786.76 113.29 779.37 120.19 772.55 127.63C769.66 130.8 759.9 141.48 756.98 143.39C754.24 145.18 736.16 152.27 732.05 153.8C725.37 156.3 718.87 159.42 712.3 162.22C708.6 163.8 704.8 165.13 701.08 166.67C699.47 167.33 697.99 168.28 696.39 168.97C688.53 172.41 680.97 175.78 673.21 179.46C668.44 181.73 663.7 184.1 658.9 186.32C656.79 187.3 654.58 188.04 652.49 189.07C645.28 192.62 637.63 196.92 630.5 200.75C627.45 202.39 624.29 203.830 621.28 205.53C614.39 209.39 607.74 213.65 600.99 217.74C596.85 220.24 592.43 222.58 588.57 225.48C583.34 229.4 577.85 232.96 572.61 236.86C561.69 244.99 547.87 257.25 540.93 269.01C539.31 271.75 538.21 274.57 537.14 277.55C534.03 286.22 534.08 291.93 536.95 300.63C537.75 303.06 538.35 305.4 540.58 306.88C542.08 303.83 541.12 300.04 541.49 296.74C541.86 293.46 542.78 289.99 544.01 286.93C549.85 272.44 566.49 256.43 578.76 247.01C582.06 244.49 593.24 234.81 596.91 235.32C597.8 235.45 598.62 235.87 599.35 236.4C600.97 237.59 602.19 239.23 603.72 240.53C606.33 242.77 609.16 244.74 611.79 246.96C613.35 248.28 615.16 249.25 616.84 250.41C624.88 256 631.84 260.55 640.73 264.85C649.24 268.96 657.67 272.73 666.71 275.54C670.09 276.59 676.79 277.72 678.78 280.58C678.17 281.29 677.54 281.87 676.67 282.26C675.88 282.61 663.72 285.67 661.87 286.12C647.65 289.56 633.54 293.37 619.35 296.93C617.4 297.42 615.51 298.12 613.56 298.65C606.8 300.48 600.02 302.19 593.32 304.23C589.49 305.4 585.73 306.79 581.91 307.99C578.63 309.02 575.24 309.61 571.98 310.73C566.54 312.59 551.59 318.68 546.78 318.54C541.79 318.38 530.93 310.02 526.87 306.72C507.43 290.92 494.45 269.32 495.86 243.62C496.03 240.5 496.77 237.46 497.52 234.44C503.78 209.03 525.72 186.73 545.96 171.21C554.49 164.66 565.09 157.15 574.41 151.83C576.03 150.9 577.75 150.19 579.39 149.3C596.18 140.15 611.74 133.87 629.56 127.14C637.37 124.19 645.12 121.03 653 118.25C657.16 116.78 661.45 115.66 665.62 114.2C670.91 112.35 676.16 110.29 681.49 108.57C689.33 106.05 697.23 103.55 705.13 101.21C706.88 100.69 708.68 100.38 710.43 99.84C714.15 98.7 717.79 97.23 721.53 96.11C728.44 94.06 735.43 92.24 742.29 90.04C763.88 83.11 785.83 77.3 807.42 70.34C811.38 69.06 826.57 64.21 829.77 63.91C830.93 63.8 831.93 63.99 833 64.42Z" fill="#01A6EE" fill-rule="evenodd"/>
+</svg></span><div class="tt"><b>INSEDE</b><small>Estudio socioeconómico</small></div><span id="sv" class="sv"></span></div><nav id="chips"></nav><div class="bar"><i id="pb"></i></div></header>
+<main id="m"></main>
+<footer><div id="tot" class="tot" hidden></div><div class="nav"><button id="pv" class="sec">Anterior</button><button id="nx" class="pri">Siguiente</button></div></footer>
+<script>
+const LS='insede-estudio-v1',$=(s)=>document.querySelector(s);
+const NIV=['Inicial','Preescolar','Primaria','Secundaria','Bachillerato'],GRA=['1ro.','2do.','3ro.','4to.','5to.','6to.'];
+const BEC=['Nueva','Refrendo en un 25%','Refrendo en un 50%','Refrendo en un 75%','Refrendo en un 100%'];
+const TIPOS=['Nuclear','Extensa','Madre soltera','Padre soltero','Divorciados/separados con pensión','Divorciados/separados sin pensión','Reconstruida','Hijo huérfano de padre','Hijo huérfano de madre'];
+const OCUP=['Desempleado','Comerciante','Empleado','Se dedica al hogar','Empresario','Servidor público','Profesionista independiente','Jubilado/pensionado','Otro'];
+const ESTU=['Sin estudios','Preescolar','Primaria','Secundaria','Bachillerato','Carrera técnica','Licenciatura','Maestría','Doctorado'],SN=['Sí','No'];
+const OCUPF=[...OCUP.slice(0,-1),'Estudiante','Otro'],PAR=['Solicitante','Padre','Madre','Hermano','Hermana','Tutor','Otro'],UNICO=['Solicitante','Padre','Madre'];
+const PM={Padre:'p_',Madre:'m_'},KM={n:'nombre',oc:'oc',esc:'estu'};   // Padre/Madre de Familia = mismos datos que en Padres
+const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i)),EDAD=rng(0,99);
+const BGR=['N/A','Preescolar','Primaria','Secundaria','Bachillerato','Carrera técnica','Licenciatura'];
+const L=(s)=>s.split(';').map(x=>x.split('|'));
+const ING_M=L('padre|Ingreso del padre;madre|Ingreso de la madre;variables|Ingresos variables al mes, promedio;vales|Vales de despensa;bonos|Premios o bonos;pension|Pensión o ayuda económica del padre;rentas|Rentas;ayuda|Ayuda de familiares;otros|Otro(s)');
+const ING_A=L('aguinaldo|Aguinaldo;fondo|Fondo de ahorro;utilidades|Reparto de utilidades;utiles|Apoyo para útiles;otro|Otro(s)');
+const GAS_M=L('col_sol|Colegiatura del solicitante;col_her|Colegiatura de hermanos;col_pad|Colegiatura del padre o la madre;hip_hab|Hipoteca de la vivienda que habitan;hip_no|Hipoteca de la vivienda que no habitan;renta|Renta;agua|Agua;luz|Luz;gas|Gas;alim|Alimentos y despensa;tel|Teléfono, cable e internet;tarj|Tarjeta de crédito;extra|Actividades extraescolares;auto|Crédito automotriz;gaso|Gasolina y transporte;caja|Fondo o caja de ahorro;seg|Seguros;imss|IMSS;imp|Impuestos;ded|Deducciones nominales;med|Atención médica o psicológica;cel|Celulares;dom|Servicio doméstico;apoyo|Apoyo a familiares;mant|Cuotas de mantenimiento;ropa|Ropa y calzado;fuera|Estudios fuera de la ciudad o país;palim|Pensión alimenticia;prest|Préstamos;diario|Gasto diario escolar;diver|Diversiones y descanso;strm|Streaming;aho|Ahorro;otro|Otro(s)');
+const GAS_A=L('insc|Inscripciones y cuotas;util|Útiles y uniformes;sauto|Seguro de auto;pred|Predial y agua;mto|Mantenimiento de casa o auto;vac|Vacaciones;ref|Refrendo de auto;rop|Ropa;reg_nav|Regalos navideños;reg_cum|Regalos de cumpleaños;sgmm|SGMM (seguro de gastos médicos mayores);otro|Otro(s)');
+const G={im:ING_M,ia:ING_A,gm:GAS_M,ga:GAS_A};
+const mx=(v)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v);
+const num=(k)=>parseFloat(String(S.d[k]||'').replace(/,/g,''))||0;
+const suma=(p)=>G[p].reduce((t,x)=>t+num(p+'_'+x[0]),0);
+function h(tag,a={},...kids){const e=document.createElement(tag);for(const k in a){if(k==='class')e.className=a[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k]);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c));});return e;}
+function nuevo(){return{step:0,d:{ciclo:'2026 - 2027',fam:[{}]}};}
+function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.d){j.d.fam=j.d.fam||[{}];return j;}}catch(e){}return nuevo();}
+let S=load(),tmr;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));$('#sv').textContent='Guardado ✓';}catch(e){$('#sv').textContent='Sin guardado';}clearTimeout(tmr);tmr=setTimeout(()=>{$('#sv').textContent='';},2500);}
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fechaL=(v)=>{if(!v)return '';if(v instanceof Date)return v.getDate()+' de '+MESES[v.getMonth()]+' de '+v.getFullYear();const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);return m?(+m[3])+' de '+MESES[+m[2]-1]+' de '+(+m[1]):String(v);};
+const horaL=(d)=>d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+function fechaCampo(f){const k=f.k,o=S.d,dd=k+'_dd',mm=k+'_mm',aa=k+'_aa';
+ const m0=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o[k]||'');if(m0&&!o[dd]){o[aa]=m0[1];o[mm]=String(+m0[2]);o[dd]=String(+m0[3]);}
+ const hoy=new Date().getFullYear(),anios=[];for(let y=hoy;y>=1990;y--)anios.push(String(y));
+ const sel=(id,ph,opts,val,lab)=>{const e=h('select',{id,'aria-label':lab},h('option',{value:''},ph),opts.map(x=>h('option',{value:x[0]},x[1])));e.value=val||'';return e;};
+ const sd=sel(k+'_d','Día',rng(1,31).map(x=>[x,x]),o[dd],'Día'),sm=sel(k+'_m','Mes',MESES.map((x,i)=>[String(i+1),x]),o[mm],'Mes'),sa=sel(k+'_a','Año',anios.map(x=>[x,x]),o[aa],'Año');
+ const fx=h('div',{class:'ayuda fl'},fechaL(o[k]));
+ const upd=()=>{o[dd]=sd.value;o[mm]=sm.value;o[aa]=sa.value;
+  if(sd.value&&sm.value&&sa.value){const mx=new Date(+sa.value,+sm.value,0).getDate();if(+sd.value>mx){sd.value=String(mx);o[dd]=sd.value;}
+   o[k]=sa.value+'-'+String(sm.value).padStart(2,'0')+'-'+String(sd.value).padStart(2,'0');}else o[k]='';
+  fx.textContent=fechaL(o[k]);save();};
+ [sd,sm,sa].forEach(e=>e.addEventListener('change',upd));
+ return h('div',{class:'campo'},h('label',{},f.l),h('div',{class:'fecha3'},sd,sm,sa),fx);}
+function campo(f){if(f.t==='date')return fechaCampo(f);const v=S.d[f.k]??'';let i;
+ if(f.t==='select'){i=h('select',{id:f.k},h('option',{value:''},'Seleccionar…'),f.o.map(o=>h('option',{value:o},o)));i.value=v;i.addEventListener('change',()=>{S.d[f.k]=i.value;save();if(f.re)render();});}
+ else{const a={id:f.k,type:f.t||'text'};if(f.im)a.inputmode=f.im;if(f.t==='area')a.rows=3;i=h(f.t==='area'?'textarea':'input',a);i.value=AUTO[f.k]?AUTO[f.k](v):v;if(f.k==='curp')i.maxLength=18;i.addEventListener('input',()=>{if(AUTO[f.k])aplica(i,AUTO[f.k]);S.d[f.k]=i.value;save();});if(!AUTO[f.k]&&!NOCORR.has(f.k)&&!/^(tel|email)$/.test(f.t||''))ortog(i,(v)=>{S.d[f.k]=v;save();});}
+ return h('div',{class:'campo'},h('label',{for:f.k},f.l),i);}
+const PART=new Set(['de','del','la','las','los','y','e','da','das','do','dos','di','van','von','el']);
+const nomP=(v)=>{let n=0;return v.replace(/[^\s]+/g,(w)=>{n++;const l=w.toLowerCase();return n>1&&PART.has(l)?l:l.replace(/(^|[-'’.])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());});};
+const curpF=(v)=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,18);
+
+const ORT=(()=>{const m=new Map();`telefono teléfono|electronico electrónico|direccion dirección|ubicacion ubicación|hubicacion ubicación|hubicado ubicado|educacion educación|medico médico|medica médica|medicos médicos|psicologico psicológico|psicologica psicológica|sicologia psicología|sicologo psicólogo|sicologica psicológica|psicologia psicología|atencion atención|informacion información|situacion situación|economico económico|economica económica|economicos económicos|economicas económicas|economia economía|compania compañía|ano año|anos años|nino niño|ninos niños|nina niña|ninas niñas|pequeno pequeño|pequena pequeña|dueno dueño|duena dueña|senor señor|senora señora|tambien también|ademas además|aqui aquí|alli allí|ahi ahí|asi así|despues después|jamas jamás|facil fácil|dificil difícil|util útil|utiles útiles|ultimo último|ultima última|ultimos últimos|ningun ningún|algun algún|ingenieria ingeniería|administracion administración|contaduria contaduría|enfermeria enfermería|abogacia abogacía|mecanico mecánico|electrico eléctrico|tecnico técnico|tecnica técnica|camion camión|automovil automóvil|vehiculo vehículo|mama mamá|papa papá|tio tío|tios tíos|tia tía|tias tías|pension pensión|jubilacion jubilación|nomina nómina|comision comisión|dia día|dias días|credito crédito|creditos créditos|prestamo préstamo|prestamos préstamos|inversion inversión|poliza póliza|pais país|paises países|musica música|natacion natación|ingles inglés|frances francés|matematicas matemáticas|quimica química|fisica física|biologia biología|geografia geografía|tecnologia tecnología|computacion computación|television televisión|pelicula película|peliculas películas|cafe café|papeleria papelería|ferreteria ferretería|panaderia panadería|carniceria carnicería|tortilleria tortillería|fruteria frutería|taqueria taquería|estetica estética|albanil albañil|albanileria albañilería|carpinteria carpintería|herreria herrería|hipertension hipertensión|presion presión|cancer cáncer|corazon corazón|rinon riñón|rinones riñones|cirugia cirugía|clinica clínica|analisis análisis|razon razón|tramite trámite|tramites trámites|limitacion limitación|condicion condición|nacio nació|vivio vivió|murio murió|fallecio falleció|separacion separación|union unión|relacion relación|deficit déficit|superavit superávit|exelente excelente|ecxelente excelente|travajo trabajo|travaja trabaja|trabajan trabajan|bivienda vivienda|bibienda vivienda|vibienda vivienda|aser hacer|asen hacen|mexico México|queretaro Querétaro|colonia colonia|ocupacion ocupación|escolaridad escolaridad|salud salud|actividad actividad|mensualidad mensualidad|colegiatura colegiatura|ayuda ayuda|dinero dinero|renta renta|prestada prestada|hipoteca hipoteca|apoyo apoyo|lunes lunes|miercoles miércoles|sabado sábado|ingresos ingresos|economicamente económicamente|unicamente únicamente|solamente solamente|actualmente actualmente|ademas además|detras detrás|atras atrás|quizas quizás|dolares dólares|dolar dólar|metodo método|medicamento medicamento|medicamentos medicamentos|tension tensión|enfermedad enfermedad|diabetico diabético|diabetica diabética|asma asma|quirurgico quirúrgico|operacion operación|operacion operación|hospitalizacion hospitalización|rehabilitacion rehabilitación|terapia terapia|oftalmologo oftalmólogo|dentista dentista|ortodoncia ortodoncia|lentes lentes|renta renta|colegiaturas colegiaturas|ahorros ahorros|bancaria bancaria|tarjeta tarjeta|segun según|aun aún|solo solo|mas más`.split('|').forEach(x=>{const[a,b]=x.split(' ');m.set(a,b);});m.delete('mas');m.delete('aun');m.delete('solo');return m;})();
+function corr(v){return String(v).replace(/\p{L}+/gu,(w)=>{const l=w.toLowerCase(),r=ORT.get(l);if(!r||r===l)return w;if(w.length>1&&w===w.toUpperCase())return r.toUpperCase();if(w[0]!==w[0].toLowerCase()&&r[0]===r[0].toLowerCase())return r[0].toUpperCase()+r.slice(1);return r;});}
+const NOCORR=new Set(['domicilio','cruce','colonia','municipio','colegio','ciclo','curp']);
+function ortog(i,set){i.addEventListener('blur',()=>{const v=corr(i.value);if(v!==i.value){i.value=v;set(v);}});}
+const AUTO={b_arr:nomP,b_oarr:nomP,hij_esc_sol:nomP,nombre:nomP,p_nombre:nomP,m_nombre:nomP,hij_esc_quien:nomP,hij_otra_quien:nomP,o_apl:nomP,curp:curpF,n:nomP};
+function aplica(i,fn){const p=i.selectionStart,q=fn(i.value.slice(0,p)).length,v=fn(i.value);if(v!==i.value){i.value=v;try{i.setSelectionRange(q,q);}catch(e){}}return i.value;}
+function moneyFmt(raw){const c=raw.replace(/[^0-9.]/g,''),d=c.indexOf('.');let ent=d<0?c:c.slice(0,d);const dec=d<0?null:c.slice(d+1).replace(/\./g,'').slice(0,2);ent=ent.replace(/^0+(?=\d)/,'');return ent.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(dec!==null?'.'+dec:'');}
+function vivo(i){const p=i.selectionStart,cnt=(i.value.slice(0,p).match(/[0-9.]/g)||[]).length,f=moneyFmt(i.value);i.value=f;let n=0,pos=0;if(cnt>0){for(pos=0;pos<f.length;pos++){if(/[0-9.]/.test(f[pos]))n++;if(n===cnt){pos++;break;}}}try{i.setSelectionRange(pos,pos);}catch(e){}return f;}
+const fm=(v)=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)||!String(v).trim()?'':n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+function dinero(p,x){const k=p+'_'+x[0],i=h('input',{id:k,type:'text',inputmode:'decimal',pattern:'[0-9.,]*',enterkeyhint:'done',autocomplete:'off',placeholder:'0.00'});i.value=fm(S.d[k]??'');
+ i.addEventListener('input',()=>{S.d[k]=vivo(i);save();recalc();});
+ i.addEventListener('blur',()=>{const f=fm(i.value);i.value=f;S.d[k]=f;save();recalc();});
+ const w=h('div',{class:'mon'},h('label',{for:k},x[1]),h('div',{class:'pre'},h('span',{},'$'),i));
+ if(x[1]==='Otro(s)'){const e=h('input',{type:'text',placeholder:'Especifique',class:'esp','aria-label':'Especifique otro'}),ke=k+'_esp';e.value=S.d[ke]||'';e.addEventListener('input',()=>{S.d[ke]=e.value;save();});ortog(e,(x)=>{S.d[ke]=x;save();});w.append(e);}
+ return w;}
+function ref(f,k){const pf=PM[f.p];return pf&&KM[k]?[S.d,pf+KM[k]]:[f,k];}
+function fi(f,k,l,im){const[o,kk]=ref(f,k),id='x'+Math.random().toString(36).slice(2,8),a={id,type:'text'};if(im)a.inputmode=im;const i=h('input',a),af=AUTO[kk];i.value=af?af(o[kk]||''):(o[kk]||'');i.addEventListener('input',()=>{if(af)aplica(i,af);o[kk]=i.value;save();});if(!af)ortog(i,(v)=>{o[kk]=v;save();});return h('div',{class:'campo'},h('label',{for:id},l),i);}
+function fs(f,k,l,opts,after){const[o,kk]=ref(f,k),id='x'+Math.random().toString(36).slice(2,8),v=o[kk]||'';
+ const i=h('select',{id},h('option',{value:''},'Seleccionar…'),(v&&!opts.includes(v)?opts.concat(v):opts).map(x=>h('option',{value:x},x)));
+ i.value=v;i.addEventListener('change',()=>{const old=o[kk];o[kk]=i.value;save();if(after)after(i.value,old);});
+ return h('div',{class:'campo'},h('label',{for:id},l),i);}
+function limpiar(pre){Object.keys(S.d).forEach(x=>{if(x.startsWith(pre))delete S.d[x];});}
+function setPar(f,v,old){const a=PM[old],b=PM[v];   // la tarjeta cambió de parentesco: los datos se mueven con ella
+ if(a){for(const k in KM)f[k]=S.d[a+KM[k]]||f[k]||'';limpiar(a);}
+ if(b)for(const k in KM){const t=b+KM[k];if(!S.d[t]&&f[k])S.d[t]=f[k];}
+ if(v!=='Otro')delete f.po;save();render();}
+function syncPM(){for(const r in PM){if(S.d[PM[r]+'nombre']&&!S.d.fam.some(f=>f.p===r)){   // si se capturó en Padres, aparece en Familia
+ const v=S.d.fam.find(f=>!Object.values(f).some(Boolean));if(v)v.p=r;else S.d.fam.push({p:r});}}}
+const EST=[{k:'nombre',l:'Nombre del solicitante'},{k:'curp',l:'CURP'},{k:'fecha_nac',l:'Fecha de nacimiento',t:'date'},{k:'telefono',l:'Teléfono',t:'tel'},{k:'correo',l:'Correo electrónico',t:'email'},{k:'domicilio',l:'Domicilio'},{k:'cruce',l:'Cruce de calles'},{k:'colonia',l:'Colonia'},{k:'municipio',l:'Municipio'},{k:'cp',l:'C.P.',im:'numeric'},{k:'colegio',l:'Colegio'},{k:'ciclo',l:'Ciclo escolar'},{k:'nivel',l:'Nivel',t:'select',o:NIV},{k:'grado',l:'Grado escolar a cursar',t:'select',o:GRA},{k:'beca',l:'Calidad de beca',t:'select',o:BEC}];
+// Catálogo de colegios (config.js): [{c:'NOMBRE', k:{Nivel:'PREFIJO-'}}]
+const CATC=((window.INSEDE_CFG||{}).colegios||[]).slice().sort((a,b)=>a.c.localeCompare(b.c,'es')),OTRO_COL='Otro (escribir nombre)';
+const catCol=(n)=>CATC.find(x=>x.c===n);
+function colegioDe(c){for(const x of CATC)for(const n in x.k)if(c.startsWith(x.k[n]))return x.c;return'';}
+function registro(){const d=S.d,re=()=>render();
+ if(!d.colegio_sel&&d.colegio)d.colegio_sel=catCol(d.colegio)?d.colegio:OTRO_COL;
+ const sel=d.colegio_sel,cat=catCol(sel),niv=cat?Object.keys(cat.k):[],out=[];
+ if(d.clave_asignada){return[h('div',{class:'campo'},h('label',{},'Estudio asignado por INSEDE'),h('div',{class:'card',style:'margin:0;background:var(--bg)'},h('b',{style:'font-size:20px;color:var(--az)'},d.clave_estudio),h('div',{},d.colegio+' · '+(d.nivel||''))),
+  h('button',{class:'lnk2',style:'margin-top:8px',onclick:()=>{if(!confirm('¿Quitar la asignación y capturar colegio y clave a mano?'))return;delete d.clave_asignada;d.clave_estudio='';d.colegio_sel='';d.colegio='';d.nivel='';save();render();}},'Capturar a mano'))];}
+ const cs=h('select',{id:'colegio_sel'},h('option',{value:''},'Seleccionar…'),CATC.map(x=>h('option',{value:x.c},x.c)),h('option',{value:OTRO_COL},OTRO_COL));cs.value=sel||'';
+ cs.addEventListener('change',()=>{d.colegio_sel=cs.value;d.colegio=cs.value===OTRO_COL?'':cs.value;d.nivel='';d.clave_folio='';d.clave_estudio='';save();re();});
+ out.push(h('div',{class:'campo'},h('label',{for:'colegio_sel'},'Colegio'),cs));
+ if(sel===OTRO_COL)out.push(campo({k:'colegio',l:'Nombre del colegio'}));
+ if(cat&&niv.length){if(d.nivel&&!niv.includes(d.nivel))d.nivel='';if(!d.nivel&&niv.length===1)d.nivel=niv[0];
+  const ns=h('select',{id:'nivel'},h('option',{value:''},'Seleccionar…'),niv.map(n=>h('option',{value:n},n+' ('+cat.k[n]+')')));ns.value=d.nivel||'';
+  ns.addEventListener('change',()=>{d.nivel=ns.value;d.clave_estudio=ns.value&&d.clave_folio?cat.k[ns.value]+d.clave_folio:'';save();re();});
+  out.push(h('div',{class:'campo'},h('label',{for:'nivel'},'Nivel'),ns));
+  if(d.nivel){const pre=cat.k[d.nivel],max=Math.max(1,10-pre.length),i=h('input',{id:'k_clave_estudio',type:'text',autocomplete:'off',maxlength:max,inputmode:'text'}),er=h('div',{class:'errm',role:'alert'}),ay=h('div',{class:'ayuda'},d.clave_estudio?'Clave completa: '+d.clave_estudio:'');
+   i.value=d.clave_folio||'';i.addEventListener('input',()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,max);er.textContent=c!==i.value.toUpperCase()?'Solo letras y números (máximo '+max+').':'';if(c!==i.value)i.value=c;d.clave_folio=c;d.clave_estudio=c?pre+c:'';ay.textContent=c?'Clave completa: '+d.clave_estudio:'';save();});
+   out.push(h('div',{class:'campo'},h('label',{for:'k_clave_estudio'},'Clave del estudio'),h('div',{class:'pre'},h('span',{style:'font-weight:600;color:var(--tx)'},pre),i),er,ay));}
+ }else if(sel){out.push(campo({k:'nivel',l:'Nivel',t:'select',o:NIV}),claveF('clave_estudio','Clave del estudio (hasta 10 caracteres)',10,false,cat?'Este colegio no tiene claves en el catálogo; escríbela completa.':''));}
+ return out;}
+function claveF(k,l,max,soloNum,ayuda){const id='k_'+k,i=h('input',{id,type:'text',autocomplete:'off',maxlength:max,inputmode:soloNum?'numeric':'text'}),a=h('div',{class:'ayuda'},ayuda||''),er=h('div',{class:'errm',role:'alert'}),w=h('div',{class:'campo'},h('label',{for:id},l),i,er,a);i.value=S.d[k]||'';
+ i.addEventListener('input',()=>{const c=(soloNum?i.value.replace(/\D/g,''):i.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')).slice(0,max);const rech=i.value.length>0&&c!==i.value&&i.value.replace(/\s/g,'').length>c.length+(i.value.length>max?i.value.length-max:0)||(c!==i.value&&!(i.value.length>max&&/^[0-9]+$/.test(i.value)));if(c!==i.value)i.value=c;S.d[k]=c;er.textContent=rech?(soloNum?'Solo se permiten números (máximo 10 dígitos).':'Solo letras, números y guion.'):'';
+save();});
+ return w;}
+const LSE='insede-estudios-v1';function leerE(){try{return JSON.parse(localStorage.getItem(LSE))||[];}catch(e){return[];}}
+// ===== Exportación a Excel y PDF (se generan en el dispositivo, sin servidor) =====
+let DL=null;
+(async()=>{await null;try{DL=window.claude?await window.claude.use('downloads'):(window.DLweb||null);}catch(e){DL=window.DLweb||null;}if(DL&&PASOS[S.step].id==='res')render();})();
+const nD=(d,k)=>parseFloat(String(d[k]||'').replace(/,/g,''))||0,sD=(d,p)=>G[p].reduce((t,x)=>t+nD(d,p+'_'+x[0]),0);
+const f2=(n)=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const TG={im:'Ingresos mensuales',ia:'Ingresos extras anuales',gm:'Gastos mensuales',ga:'Gastos extras anuales'};
+function modelo(d,fecha){
+ const g=(k)=>d[k]||'',dueno=(k)=>{const q=d[k+'_de'];return q?' ('+(q==='Otro'&&d[k+'_de_o']?d[k+'_de_o']:q)+')':'';};
+ const sol=[['Nombre',g('nombre')],['CURP',g('curp')],['Fecha de nacimiento',fechaL(g('fecha_nac'))],['Teléfono',g('telefono')?g('telefono')+dueno('telefono'):''],['Correo electrónico',g('correo')?g('correo')+dueno('correo'):''],['Domicilio',g('domicilio')],['Cruce de calles',g('cruce')],['Colonia',g('colonia')],['Municipio',g('municipio')],['C.P.',g('cp')]];
+ const esc=[['Colegio',g('colegio')],['Ciclo escolar',g('ciclo')],['Nivel',g('nivel')],['Grado escolar a cursar',g('grado')],['Calidad de beca',g('beca')]];
+ const fam=[],usados=new Set();
+ (d.fam||[]).forEach(f=>{const pf=PM[f.p],get=(k)=>pf?g(pf+KM[k]):(f[k]||'');const r=[f.p==='Otro'&&f.po?'Otro: '+f.po:(f.p||''),get('n'),f.e||'',get('esc')+(f.p==='Solicitante'&&f.g?' ('+f.g+')':''),get('oc')];if(r.some(Boolean))fam.push(r);if(pf)usados.add(f.p);});
+ for(const r of ['Madre','Padre'])if(!usados.has(r)&&g(PM[r]+'nombre'))fam.unshift([r,g(PM[r]+'nombre'),'',g(PM[r]+'estu'),g(PM[r]+'oc')]);
+ const famD=[['Tipo de familia',g('tipo_familia')],['Observaciones',g('fam_obs')],['Personas que habitan en la vivienda',g('personas')],['Dependientes económicos',g('dep')],['Motivo por el cual solicita beca',g('motivo')]];
+ const pad=(p)=>{const oc=g(p+'oc'),r=[['Nombre',g(p+'nombre')],['Ocupación',oc]];
+  if(oc==='Comerciante')r.push(['Tipo de comercio',g(p+'com')]);if(oc==='Empleado')r.push(['Nombre de la empresa',g(p+'emp')]);if(oc==='Empresario')r.push(['Empresa',g(p+'emp')]);if(oc==='Empleado')r.push(['Puesto',g(p+'pto')]);
+  if(oc==='Servidor público')r.push(['Dependencia',g(p+'dep')],['Puesto',g(p+'pto')]);if(oc==='Otro')r.push(['Especifique',g(p+'otro')]);
+  r.push(['Último grado de estudios',g(p+'estu')]);if(g(p+'estu')==='Maestría'||g(p+'estu')==='Doctorado')r.push(['Especialidad de los estudios',g(p+'estu_esp')]);return r;};
+ const pc=(p)=>g(p+'_pct')==='Otro'?(g(p+'_pct_o')||'Otro'):g(p+'_pct');
+ const oth=[['Fuente de ingresos',g('fuente')],['Otra fuente de ingresos',g('fuente2')==='Negocio familiar o particular'&&g('fuente2_esp')?'Negocio familiar o particular: '+g('fuente2_esp'):g('fuente2')]];
+ for(const [t,n] of [['esc','esta escuela'],['otra','otra escuela']]){const v=g('hij_'+t)==='0'?'N/A':g('hij_'+t);oth.push(['Hijos en '+n,v]);if(!v||v==='N/A')continue;
+  if(t==='esc'){if(v==='1')oth.push(['Solicitante','Es el hijo que estudia en esta escuela']);else oth.push(['Solicitante entre los hijos',g('hij_esc_sol')]);
+   if(/^Refrendo/.test(g('beca'))){oth.push(['Beca (esta escuela)','Refrendo (ver Calidad de beca del solicitante)']);continue;}}
+  oth.push(['¿Tiene beca? ('+n+')',g('hij_'+t+'_beca')]);
+  if(g('hij_'+t+'_beca')==='Sí'){const q=(t==='esc'&&v==='1')?'Solicitante':g('hij_'+t+'_quien');if(q)oth.push(['¿Quién tiene la beca?',q]);oth.push(['Porcentaje de beca',pc('hij_'+t)],['Grado de estudios de quien tiene beca',g('hij_'+t+'_gr')]);}}
+ oth.push(['¿El padre o la madre estudia?',g('estudia')]);
+ if(g('estudia')==='Sí'){oth.push(['Escuela',g('est_esc')],['Nivel de estudios',g('est_niv')],['¿Cuenta con beca?',g('est_beca')]);if(g('est_beca')==='Sí')oth.push(['Porcentaje de beca',pc('est')]);}
+ const grupos=Object.keys(TG).map(p=>({p,t:TG[p],filas:G[p].map(x=>[x[1],nD(d,p+'_'+x[0]),g(p+'_'+x[0]+'_esp')]),tot:sD(d,p)}));
+ const im=sD(d,'im'),gm=sD(d,'gm'),ia=sD(d,'ia'),ga=sD(d,'ga');
+ const mon=(v)=>v?'$'+f2(nD({x:v},'x')):'',lst=(a)=>(a||[]).filter(r=>Object.values(r).some(Boolean));
+ const estM=(P,lab)=>{const K=(x)=>P+x,st=g(K('status')),r=[[lab,st]];
+  if(st==='Propia pagada')r.push(['Valor estimado',mon(g(K('valor')))]);
+  if(st==='Propia pagando')r.push(['Valor estimado',mon(g(K('valor')))],['Plazo total (años)',g(K('plazo'))],['Años pagados a la fecha',g(K('pagados'))],['Monto del pago mensual',mon(g(K('pago')))]);
+  if(st==='Casa prestada')r.push(['Parentesco de quien la presta',g(K('pres'))]);
+  if(st==='Rentada')r.push(['Nombre del arrendador',g(K('arr'))],['Pago mensual',mon(g(K('renta')))]);return r;};
+ const viv=[['Tiempo de vivir en el domicilio (años)',g('b_anios')],['Número de personas que viven ahí',g('b_pers')],['Tipo de vivienda',g('b_tipo')],...estM('b_','Estatus de la vivienda')];
+ const compar=[['b_dorm','Dormitorios'],['b_bano','Baños'],['b_coc','Cocina'],['b_sala','Salas'],['b_patio','Patios'],['b_est','Estudio'],['b_com','Comedores'],['b_coch','Cocheras'],['b_otc','Otros (especifique)']].map(([k,l])=>[SP[k]?spl(k,g(k)).replace('(s)','s'):l,g(k)]);
+ const otrob=[['¿Poseen otro inmueble?',g('b_otro')]];if(g('b_otro')==='Sí')otrob.push(['Tipo de inmueble',g('b_otipo')],...estM('b_o','Estatus del inmueble'),['Ubicación',g('b_ub')],['Propietario',g('b_prop')]);
+ const mobi=[['Mobiliario',g('b_mob')],['Limpieza',g('b_limp')],['Conservación del mobiliario',g('b_cal')],['Fachada',g('b_fach')],['Espacio',g('b_esp')],['Conservación',g('b_conv')]];
+ const veh=(g('b_veh')==='Sí'?lst(d.veh_l).slice(0,parseInt(g('b_vn'))||5):[]).map(v=>[v.mar==='Otra'?(v.mar_o||'Otra'):(v.mar||''),v.nom==='Otro'?(v.nom_o||'Otro'):(v.nom||''),v.mod||'',nD(v,'val'),v.pro==='Otro'?(v.pro_o?'Otro: '+v.pro_o:'Otro'):(v.pro||''),v.est||'',v.est==='Propio financiamiento'?(v.mp||0)+'/'+(v.mt||'?')+' pagos · '+mon(v.pm||'0'):v.est==='Arrendado'?mon(v.pm||'0')+' /mes':'']);
+ const salud={enf:lst(d.enf).map(r=>[r.m||'',r.e==='Otra enfermedad'&&r.eo?r.eo:(r.e||''),r.dur||'',nD(r,'cs')]),serv:[['Servicio médico principal',g('serv1')],['Servicio médico adicional',g('serv2')]]};
+ const cred=lst(d.cred).map(r=>[r.i||'',nD(r,'mt'),nD(r,'ab')]),aho=lst(d.aho).map(r=>[r.i||'',nD(r,'mt'),nD(r,'ab')]);
+ const rec=[['Actividades extraescolares del solicitante',g('r_act')]];if(g('r_act')==='Sí')rec.push(['¿Cuáles actividades?',g('r_act_d')],['Frecuencia con la que las realiza',g('r_frec')],['Costo mensual',mon(g('r_costo'))]);
+ rec.push(['Pasatiempos del solicitante',g('r_pas')],['Horas que dedica al estudio (en casa)',g('r_horas')],['Transporte que usa el solicitante',g('r_tra')]);
+ const vac=lst(d.vac).map(r=>[r.p||'',r.d||'',r.f||'',nD(r,'c')]);
+ const obs={ent:[['Actitud antes de la entrevista',g('o_antes')],['Actitud después de la entrevista',g('o_desp')],['Tenían preparados todos los documentos',g('o_docs')],['Interés en obtener la beca',g('o_int')],['La entrevista se realizó con',g('o_con')],['Aplicó',g('o_apl')]],val:VAL.map(([k,l])=>[l,parseFloat(g(k))||0]),valTot:valTot(d),res:[['A) Calidad de beca',g('o_cb')],['B) Situación económica',g('o_se')],['C) Promedio del solicitante',g('o_pr')]],concl:[['Aspecto familiar',g('o_cf')],['Aspecto socioeconómico',g('o_cs')],['Limitación económica',g('o_cl')]]};
+ return{viv,compar,otrob,mobi,veh,salud,cred,aho,rec,vac,obs,clave:g('clave_estudio'),ts:g('clave_ts'),nombre:g('nombre'),colegio:g('colegio'),ciclo:g('ciclo'),nivel:g('nivel'),grado:g('grado'),fecha:(()=>{const dt=new Date(fecha||Date.now());return fechaL(dt)+', '+horaL(dt);})(),sol,esc,fam,famD,padre:pad('p_'),madre:pad('m_'),oth,grupos,cubre:g('cubre'),k:{im,gm,bm:im-gm,ia,ga,ba:ia-ga}};}
+
+/* ---------- XLSX (zip sin compresión, hojas con fórmulas) ---------- */
+const xe=(s)=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cl=(i)=>String.fromCharCode(65+i),U8=(s)=>new TextEncoder().encode(s);
+function hoja(rows,anchos,merges){let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><cols>'+anchos.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols><sheetData>';
+ rows.forEach((r,ri)=>{x+=`<row r="${ri+1}">`;r.forEach((c,ci)=>{if(c==null||c==='')return;if(typeof c!=='object')c={v:c};const a=cl(ci)+(ri+1),s=c.s?` s="${c.s}"`:'';
+  if(c.f)x+=`<c r="${a}"${s}><f>${xe(c.f)}</f><v>${c.v}</v></c>`;else if(typeof c.v==='number')x+=`<c r="${a}"${s}><v>${c.v}</v></c>`;else x+=`<c r="${a}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`;});x+='</row>';});
+ return x+'</sheetData>'+(merges&&merges.length?`<mergeCells count="${merges.length}">`+merges.map(m=>`<mergeCell ref="${m}"/>`).join('')+'</mergeCells>':'')+'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>';}
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=(b)=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+function zip(files){const parts=[],cen=[];let off=0;const now=new Date(),dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+ files.forEach(f=>{const nm=U8(f.n),d=f.d,crc=crc32(d),lh=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,crc,4],[18,d.length,4],[22,d.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,l])=>l==4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  parts.push(new Uint8Array(lh.buffer),nm,d);
+  const ch=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,crc,4],[20,d.length,4],[24,d.length,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,l])=>l==4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length;});
+ const csz=cen.reduce((t,a)=>t+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)]);}
+function xlsx(m){
+ const kv=(titulo,secs)=>{const R=[[{v:titulo,s:1}],[]];secs.forEach(([t,filas])=>{R.push([{v:t,s:2},{v:'',s:2}]);filas.forEach(([l,v])=>R.push([{v:l,s:5},{v:String(v??''),s:6}]));R.push([]);});return R;};
+ // Ingresos y gastos
+ const I=[[{v:'Ingresos y gastos (pesos mexicanos)',s:1}],[]],tot={};
+ m.grupos.forEach(gr=>{I.push([{v:gr.t,s:2},{v:'Monto',s:2},{v:'Especifique',s:2}]);const a=I.length+1;gr.filas.forEach(([l,v,e])=>I.push([{v:l,s:9},{v:v,s:3},{v:e||'',s:9}]));const b=I.length;
+  I.push([{v:'Total',s:7},{f:`SUM(B${a}:B${b})`,v:gr.tot,s:4},{v:'',s:7}]);tot[gr.p]=I.length;I.push([]);});
+ I.push([{v:'Resultado',s:2},{v:'Monto',s:2},{v:'',s:2}]);
+ I.push([{v:'Balance mensual (ingresos − gastos)',s:5},{f:`B${tot.im}-B${tot.gm}`,v:m.k.bm,s:4}]);const rbm=I.length;
+ I.push([{v:'Balance anual (ingresos extras − gastos extras)',s:5},{f:`B${tot.ia}-B${tot.ga}`,v:m.k.ba,s:4}]);const rba=I.length;
+ I.push([]);I.push([{v:'Si hay déficit, ¿cómo cubre los demás gastos?',s:5},{v:m.cubre,s:6}]);
+ const q="'Ingresos y gastos'!";
+ const Rm=[[{v:'INSEDE · Estudio socioeconómico',s:1}],[],[{v:'Clave del estudio',s:5},m.clave],[{v:'Clave de trabajadora social',s:5},m.ts],[{v:'Solicitante',s:5},m.nombre],[{v:'Colegio',s:5},m.colegio],[{v:'Fecha de exportación',s:5},m.fecha],[],
+  [{v:'Resumen económico',s:2},{v:'Mensual',s:2},{v:'Anual',s:2}],
+  [{v:'Ingresos',s:5},{f:q+'B'+tot.im,v:m.k.im,s:3},{f:q+'B'+tot.ia,v:m.k.ia,s:3}],
+  [{v:'Gastos',s:5},{f:q+'B'+tot.gm,v:m.k.gm,s:3},{f:q+'B'+tot.ga,v:m.k.ga,s:3}],
+  [{v:'Superávit / Déficit',s:7},{f:'B10-B11',v:m.k.bm,s:4},{f:'C10-C11',v:m.k.ba,s:4}]];
+ const fam=[[{v:'Familia',s:1}],[],['Parentesco','Nombre','Edad','Escolaridad','Ocupación'].map(t=>({v:t,s:2}))];m.fam.forEach(r=>fam.push(r.map(v=>({v:String(v),s:9}))));fam.push([]);m.famD.forEach(([l,v])=>fam.push([{v:l,s:5},{v:String(v),s:6}]));
+ const sm=(a,i)=>a.reduce((t,r)=>t+r[i],0);
+ const tb=(R,cab,filas,mn,sum,st)=>{const [sa,sb]=st||[3,4];R.push(cab.map(t=>({v:t,s:2})));const a=R.length+1;filas.forEach(r=>R.push(r.map((v,i)=>mn.includes(i)?{v:v,s:sa}:{v:String(v??''),s:9})));const b=R.length;if(sum){const row=[{v:'Total',s:7}];cab.forEach((c,i)=>{if(i)row.push(mn.includes(i)&&filas.length?{f:`SUM(${cl(i)}${a}:${cl(i)}${b})`,v:sm(filas,i),s:sb}:{v:'',s:7});});R.push(row);}return R.length;};
+ const kvR=(R,t,filas)=>{R.push([{v:t,s:2},{v:'',s:2}]);filas.forEach(([l,v])=>R.push([{v:l,s:5},{v:String(v??''),s:6}]));R.push([]);};
+ const BI=[[{v:'Bienes patrimoniales',s:1}],[]];kvR(BI,'Datos de la vivienda',m.viv);kvR(BI,'Compartimentos de la vivienda',m.compar);kvR(BI,'Otros inmuebles',m.otrob);kvR(BI,'Condiciones del mobiliario del inmueble',m.mobi);BI.push([{v:'Vehículos que utiliza la familia',s:1}]);tb(BI,['Marca','Modelo','Año','Valor estimado','Propietario','Estatus','Pagos'],m.veh,[3],true);
+ const SA=[[{v:'Salud de la familia',s:1}],[]];const rsa=tb(SA,['Miembro familiar','Enfermedad','Duración del tratamiento','Costo mensual'],m.salud.enf,[3],true);SA.push([]);kvR(SA,'Servicios médicos de la familia',m.salud.serv);
+ const CR=[[{v:'Créditos y ahorro',s:1}],[]];const rcr=tb(CR,['Institución','Monto total (deuda)','Abono mensual'],m.cred,[1,2],true);CR.push([],[{v:'Ahorro',s:1}],[]);const rah=tb(CR,['Institución','Monto total (ahorro)','Ahorro mensual'],m.aho,[1,2],true);
+ const RE=[[{v:'Recreación y vacaciones',s:1}],[]];kvR(RE,'Actividades y pasatiempos',m.rec);RE.push([{v:'Últimas vacaciones',s:1}]);tb(RE,['Periodo','Destino','Frecuencia','Costo total'],m.vac,[3],true);
+ const OB=[[{v:'Observaciones generales',s:1}],[]];kvR(OB,'Entrevista',m.obs.ent);OB.push([{v:'Valoración por categoría',s:1}]);const rob=tb(OB,['Categoría','Valoración'],m.obs.val,[1],true,[10,11]);OB.push([]);kvR(OB,'Resultado de la valoración',m.obs.res);kvR(OB,'Conclusiones',m.obs.concl);
+ Rm.push([],[{v:'Otros indicadores',s:2},{v:'Monto',s:2},{v:'',s:2}],[{v:'Deuda total',s:5},{f:`Créditos!B${rcr}`,v:sm(m.cred,1),s:3}],[{v:'Abono mensual de créditos',s:5},{f:`Créditos!C${rcr}`,v:sm(m.cred,2),s:3}],[{v:'Ahorro mensual',s:5},{f:`Créditos!C${rah}`,v:sm(m.aho,2),s:3}],[{v:'Costo mensual de salud',s:5},{f:`Salud!D${rsa}`,v:sm(m.salud.enf,3),s:3}],[{v:'Total de la valoración',s:5},{f:`Observaciones!B${rob}`,v:m.obs.valTot,s:10}]);
+ const sheets=[['Resumen',hoja(Rm,[34,22,22])],['Solicitante',hoja(kv('Datos del solicitante',[['Solicitante',m.sol],['Escuela',m.esc]]),[34,60])],['Familia',hoja(fam,[34,30,8,22,26])],
+  ['Padres',hoja(kv('Padres',[['Datos del padre',m.padre],['Datos de la madre',m.madre],['Otros datos de la familia',m.oth]]),[40,60])],['Bienes',hoja(BI,[40,34,14,18,22,18])],['Salud',hoja(SA,[40,34,26,18])],['Créditos',hoja(CR,[40,22,22])],['Recreación',hoja(RE,[40,34,26,18])],['Ingresos y gastos',hoja(I,[50,20,34])],['Observaciones',hoja(OB,[44,34,14])]];
+ const st='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00;[Red]-#,##0.00"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF0196DB"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF5B6B7B"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0196DB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F4FB"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD2DCE6"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="164" fontId="1" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="1" fontId="1" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+ const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const files=[{n:'[Content_Types].xml',d:U8(H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>')},
+  {n:'_rels/.rels',d:U8(H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+  {n:'xl/workbook.xml',d:U8(H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>`<sheet name="${xe(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>')},
+  {n:'xl/_rels/workbook.xml.rels',d:U8(H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`)},
+  {n:'xl/styles.xml',d:U8(st)},...sheets.map((s,i)=>({n:`xl/worksheets/sheet${i+1}.xml`,d:U8(s[1])}))];
+ return zip(files);}
+
+/* ---------- PDF tipo dashboard (se dibuja a mano, sin librerías) ---------- */
+async function logoJpg(){try{const s=document.querySelector('header .logo svg').cloneNode(true),w=360,h=Math.round(w*354.71/399.38);s.setAttribute('width',w);s.setAttribute('height',h);
+ const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s));});
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));return{w,h,bytes:new Uint8Array(await b.arrayBuffer())};}catch(e){return null;}}
+async function pdf(m){
+ const W=595,H=842,AZ=[1,150,219],TX=[27,38,49],MU=[91,107,123],OK=[27,138,75],BAD=[201,59,59],LN=[210,220,230],BG=[243,246,249],AL=[230,244,251],NA=[240,140,40],BL=[255,255,255];
+ const img=await logoJpg(),pages=[];let P;const nueva=()=>{P=[];pages.push(P);};nueva();
+ const cv=document.createElement('canvas').getContext('2d'),med=(t,z,b)=>{cv.font=(b?'bold ':'')+z+'px Helvetica, Arial, sans-serif';return cv.measureText(t).width;};
+ const rgb=(c)=>c.map(v=>(v/255).toFixed(3)).join(' '),MAP={'—':0x97,'–':0x96,'“':0x93,'”':0x94,'‘':0x91,'’':0x92,'€':0x80,'•':0x95,'…':0x85,'−':0x2D};
+ const pe=(t)=>[...String(t)].map(ch=>{let c=MAP[ch]??ch.charCodeAt(0);if(c>255)c=63;ch=String.fromCharCode(c);return(ch==='('||ch===')'||ch==='\\')?'\\'+ch:ch;}).join('');
+ const fit=(t,z,b,w)=>{t=String(t);if(med(t,z,b)<=w)return t;while(t.length>1&&med(t+'…',z,b)>w)t=t.slice(0,-1);return t+'…';};
+ const txt=(x,y,t,z,b,c,al)=>{t=String(t??'');if(!t)return;const w=med(t,z,b),xx=al==='r'?x-w:al==='c'?x-w/2:x;P.push(`BT /${b?'F2':'F1'} ${z} Tf ${rgb(c||TX)} rg ${xx.toFixed(2)} ${(H-y).toFixed(2)} Td (${pe(t)}) Tj ET`);};
+ const rect=(x,y,w,h,c)=>P.push(`${rgb(c)} rg ${x.toFixed(2)} ${(H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+ const box=(x,y,w,h,c)=>P.push(`${rgb(c)} RG 0.8 w ${x} ${(H-y-h).toFixed(2)} ${w} ${h} re S`);
+ const line=(x1,y,x2,c)=>P.push(`${rgb(c)} RG 0.6 w ${x1} ${H-y} m ${x2} ${H-y} l S`);
+ const money=(n)=>(n<0?'-$':'$')+f2(Math.abs(n)),k=m.k;
+ // --- Página 1: dashboard ---
+ rect(0,0,W,96,AZ);rect(26,16,70,64,BL);if(img)P.push(`q ${64} 0 0 ${(64*img.h/img.w).toFixed(2)} 29 ${(H-19-64*img.h/img.w-(58-64*img.h/img.w)/2).toFixed(2)} cm /Im1 Do Q`);
+ txt(112,46,'Estudio socioeconómico',22,true,BL);txt(112,66,'INSEDE · Reporte del estudio',11,false,[220,240,252]);
+ txt(565,34,'Clave del estudio',9,false,[220,240,252],'r');txt(565,53,m.clave||'—',16,true,BL,'r');txt(565,70,'Trabajadora social: '+(m.ts||'—'),9,false,BL,'r');
+ rect(0,96,W,52,BG);[['Solicitante',m.nombre,30,190],['Colegio',m.colegio,230,160],['Nivel y grado',[m.nivel,m.grado].filter(Boolean).join(' · '),400,90],['Ciclo escolar',m.ciclo,497,70]].forEach(([l,v,x,w])=>{txt(x,115,l.toUpperCase(),7.5,true,MU);txt(x,133,fit(v||'—',11,true,w),11,true,TX);});
+ txt(30,176,'Resumen económico',13,true,TX);
+ const KP=[['Ingresos mensuales',k.im,TX],['Gastos mensuales',k.gm,TX],[(k.bm<0?'Déficit':'Superávit')+' mensual',k.bm,k.bm<0?BAD:OK],['Ingresos extras anuales',k.ia,TX],['Gastos extras anuales',k.ga,TX],[(k.ba<0?'Déficit':'Superávit')+' anual',k.ba,k.ba<0?BAD:OK]],cw=(535-24)/3;
+ KP.forEach(([l,v,c],i)=>{const x=30+(i%3)*(cw+12),y=188+Math.floor(i/3)*74;rect(x,y,cw,64,BL);box(x,y,cw,64,LN);rect(x,y,4,64,i%3===2?c:AZ);txt(x+14,y+22,l,9,false,MU);txt(x+14,y+47,money(v),17,true,c);});
+ txt(30,352,'Ingresos vs. gastos',13,true,TX);rect(380,343,9,9,AZ);txt(393,351,'Ingresos',8.5,false,MU);rect(450,343,9,9,NA);txt(463,351,'Gastos',8.5,false,MU);
+ const barras=(y,tag,a,b)=>{const mx=Math.max(a,b,1),bw=330;txt(30,y+11,tag,9,true,TX);[[a,AZ,0],[b,NA,20]].forEach(([v,c,o])=>{rect(95,y+o,Math.max(v/mx*bw,v>0?2:0),14,c);txt(95+Math.max(v/mx*bw,v>0?2:0)+6,y+o+11,money(v),9,false,TX);});};
+ barras(366,'Mensual',k.im,k.gm);barras(416,'Anual',k.ia,k.ga);
+ const top=(y,titulo,gr,n,col)=>{txt(30,y,titulo,13,true,TX);const f=gr.filas.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n),mx=f.length?f[0][1]:1;
+  if(!f.length){txt(30,y+22,'Sin montos capturados.',9.5,false,MU);return y+34;}
+  f.forEach(([l,v],i)=>{const yy=y+14+i*22;txt(30,yy+10,fit(l,9,false,170),9,false,TX);rect(205,yy,Math.max(v/mx*190,2),13,col);txt(205+Math.max(v/mx*190,2)+6,yy+10,money(v),9,false,TX);txt(565,yy+10,(v/gr.tot*100).toFixed(1)+'%',9,true,MU,'r');});return y+14+f.length*22+8;};
+ let y2=top(486,'Principales gastos mensuales',m.grupos[2],7,NA);top(y2+10,'Principales ingresos mensuales',m.grupos[0],4,AZ);
+ // --- Detalle ---
+ let y=0;const enc=()=>{nueva();rect(0,0,W,38,AZ);txt(30,25,'Detalle del estudio',13,true,BL);txt(565,25,'Clave '+(m.clave||'—')+' · '+(m.nombre||''),9,false,BL,'r');y=56;};enc();
+ const ensure=(h)=>{if(y+h>800)enc();};
+ const sec=(t)=>{ensure(60);rect(30,y,535,20,AL);txt(38,y+14,t,10.5,true,AZ);y+=26;};
+ const lineas=(t,z,b,w)=>{const out=[];String(t||'—').split('\n').forEach(par=>{let cur='';par.split(' ').forEach(p=>{const tt=cur?cur+' '+p:p;if(med(tt,z,b)>w&&cur){out.push(cur);cur=p;}else cur=tt;});out.push(cur);});return out;};
+ const kvs=(filas)=>filas.forEach(([l,v])=>{const L=lineas(v,9.5,false,330),LL=lineas(l,9,true,185),h=Math.max(L.length,LL.length)*12+6;ensure(h);LL.forEach((t,i)=>txt(38,y+11+i*12,t,9,true,MU));L.forEach((s,i)=>txt(230,y+11+i*12,s,9.5,false,TX));line(30,y+h-1,565,LN);y+=h;});
+ const tabla=(cab,CW,filas,num,tot,fmt)=>{const X=[30],F=fmt||money;CW.forEach((w,i)=>X.push(X[i]+w));ensure(40);cab.forEach((t,i)=>num.includes(i)?txt(X[i+1]-8,y+10,t.toUpperCase(),7.5,true,MU,'r'):txt(X[i]+8,y+10,t.toUpperCase(),7.5,true,MU));y+=16;line(30,y,565,MU);
+  if(!filas.length){txt(38,y+16,'Sin registros.',9.5,false,MU);y+=24;return;}
+  filas.forEach(r=>{ensure(20);r.forEach((v,i)=>num.includes(i)?txt(X[i+1]-8,y+14,F(v),9.5,false,TX,'r'):txt(X[i]+8,y+14,fit(v||'—',9.5,false,CW[i]-12),9.5,false,TX));line(30,y+20,565,LN);y+=20;});
+  if(tot){ensure(22);txt(X[0]+8,y+15,'Total',10,true,TX);num.forEach(i=>txt(X[i+1]-8,y+15,F(filas.reduce((t,r)=>t+r[i],0)),10,true,TX,'r'));y+=26;}else y+=6;};
+ sec('Datos del solicitante');kvs(m.sol);y+=6;sec('Escuela');kvs(m.esc);y+=6;
+ sec('Familia');const CW=[88,150,36,110,151],CX=CW.reduce((a,w,i)=>(a.push((a[i]||30)+(i?CW[i-1]:0)),a),[]);
+ {const X=[30];CW.forEach((w,i)=>X.push(X[i]+w));ensure(26);['Parentesco','Nombre','Edad','Escolaridad','Ocupación'].forEach((t,i)=>txt(X[i]+8,y+10,t.toUpperCase(),7.5,true,MU));y+=16;line(30,y,565,MU);
+  if(!m.fam.length){txt(38,y+16,'Sin familiares capturados.',9.5,false,MU);y+=24;}
+  m.fam.forEach(r=>{ensure(20);r.forEach((v,i)=>txt(X[i]+8,y+14,fit(v||'—',9.5,false,CW[i]-12),9.5,false,TX));line(30,y+20,565,LN);y+=20;});y+=6;kvs(m.famD);y+=6;}
+ sec('Datos del padre');kvs(m.padre);y+=6;sec('Datos de la madre');kvs(m.madre);y+=6;sec('Otros datos de la familia');kvs(m.oth);y+=6;
+ sec('Bienes · Datos de la vivienda');kvs(m.viv);y+=6;sec('Compartimentos de la vivienda');kvs(m.compar);y+=6;sec('Otros inmuebles');kvs(m.otrob);y+=6;sec('Condiciones del mobiliario del inmueble');kvs(m.mobi);y+=6;
+ sec('Vehículos que utiliza la familia');tabla(['Marca','Modelo','Año','Valor estimado','Propietario','Estatus','Pagos'],[58,80,32,70,70,105,120],m.veh,[3]);
+ sec('Salud · Enfermedades de la familia');tabla(['Miembro familiar','Enfermedad','Duración del tratamiento','Costo mensual'],[105,150,150,130],m.salud.enf,[3],m.salud.enf.length>0);kvs(m.salud.serv);y+=6;
+ sec('Créditos financieros');tabla(['Institución','Monto total','Abono mensual'],[235,150,150],m.cred,[1,2],m.cred.length>0);
+ sec('Ahorro');tabla(['Institución','Monto total','Ahorro mensual'],[235,150,150],m.aho,[1,2],m.aho.length>0);
+ sec('Recreación y vacaciones');kvs(m.rec);y+=6;sec('Últimas vacaciones');tabla(['Periodo','Destino','Frecuencia','Costo total'],[115,170,125,125],m.vac,[3]);
+ m.grupos.forEach(gr=>{sec(gr.t+' · '+money(gr.tot));const f=gr.filas.filter(r=>r[1]>0);if(!f.length){txt(38,y+10,'Sin montos capturados.',9.5,false,MU);y+=22;return;}
+  f.forEach(([l,v,e])=>{ensure(20);txt(38,y+13,fit(l+(e?' — '+e:''),9.5,false,380),9.5,false,TX);txt(557,y+13,money(v),9.5,false,TX,'r');line(30,y+19,565,LN);y+=20;});
+  ensure(22);txt(38,y+15,'Total',10,true,TX);txt(557,y+15,money(gr.tot),10,true,TX,'r');y+=30;});
+ sec('Observaciones generales');kvs(m.obs.ent);y+=6;sec('Valoración por categoría');tabla(['Categoría','Valoración'],[435,100],m.obs.val,[1],true,String);sec('Resultado de la valoración');kvs(m.obs.res);y+=6;sec('Conclusiones');kvs(m.obs.concl);y+=6;
+ sec('Resultado');kvs([['Balance mensual (ingresos − gastos)',money(k.bm)],['Balance anual (ingresos extras − gastos extras)',money(k.ba)],['Si hay déficit, ¿cómo cubre los demás gastos?',m.cubre]]);
+ pages.forEach((p,i)=>{P=p;line(30,818,565,LN);txt(30,832,'INSEDE · Documento confidencial · Generado el '+m.fecha,7.5,false,MU);txt(565,832,'Página '+(i+1)+' de '+pages.length,7.5,false,MU,'r');});
+ // --- ensamblar el PDF ---
+ const L1=(s)=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b;},objs=[];
+ const np=pages.length;objs[0]=L1('<< /Type /Catalog /Pages 2 0 R >>');objs[1]=L1(`<< /Type /Pages /Kids [${pages.map((p,i)=>(7+2*i)+' 0 R').join(' ')}] /Count ${np} >>`);
+ objs[2]=L1('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');objs[3]=L1('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ if(img){const a=L1(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n`),z=L1('\nendstream');objs[4]=new Uint8Array([...a,...img.bytes,...z]);}else objs[4]=L1('<< >>');
+ pages.forEach((p,i)=>{const c=p.join('\n');objs[5+2*i]=L1(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);objs[6+2*i]=L1(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents ${6+2*i} 0 R >>`);});
+ const out=[L1('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')],off=[];let pos=out[0].length;
+ objs.forEach((o,i)=>{off.push(pos);const a=L1(`${i+1} 0 obj\n`),z=L1('\nendobj\n');out.push(a,o,z);pos+=a.length+o.length+z.length;});
+ out.push(L1(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${pos}\n%%EOF\n`));
+ return new Blob(out);}
+async function exportar(rec,tipo){const m=modelo(rec.d,rec.fecha),nom='Estudio_'+(rec.clave||'sin-clave')+(tipo==='pdf'?'.pdf':'.xlsx'),sv=document.querySelector('#sv');
+ try{const data=tipo==='pdf'?await pdf(m):xlsx(m);await DL.save({filename:nom,data});sv.textContent='Descarga lista ✓';}catch(e){sv.textContent=e&&e.code==='declined'?'Descarga cancelada':'No se pudo descargar'+(e&&e.code?' ('+e.code+')':'');}
+ setTimeout(()=>{sv.textContent='';},4000);}
+
+const DUENO=['Padre','Madre','Tutor','Otro'],MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const telOk=(v)=>/^\d{10}$/.test(v||''),mailOk=(v)=>MAIL.test((v||'').trim());
+function contacto(k,l,tipo){const id='c_'+k,ok=tipo==='tel'?telOk:mailOk,msg=tipo==='tel'?'El teléfono debe tener exactamente 10 dígitos.':'El correo no es válido (ejemplo: nombre@correo.com).';
+ const a={id,type:tipo==='tel'?'tel':'email',autocomplete:'off'};if(tipo==='tel'){a.inputmode='numeric';a.maxlength='10';}
+ const i=h('input',a),e=h('div',{class:'errm',role:'alert'}),w=h('div',{class:'campo'},h('label',{for:id},l),i,e);i.value=S.d[k]||'';
+ const ver=()=>{const bad=!!i.value&&!ok(i.value);w.classList.toggle('bad',bad);e.textContent=bad?msg:'';};
+ i.addEventListener('input',()=>{if(tipo==='tel'){const c=i.value.replace(/\D/g,'').slice(0,10);if(c!==i.value)i.value=c;}S.d[k]=i.value;save();if(w.classList.contains('bad')||tipo==='tel'&&i.value.length===10||tipo!=='tel'&&ok(i.value))ver();});
+ i.addEventListener('blur',ver);ver();
+ const q=k+'_de',q2=k+'_de_o',sel=h('select',{id:'c_'+q},h('option',{value:''},'Seleccionar…'),DUENO.map(x=>h('option',{value:x},x)));sel.value=S.d[q]||'';
+ sel.addEventListener('change',()=>{S.d[q]=sel.value;if(sel.value!=='Otro')delete S.d[q2];save();render();});
+ return[w,h('div',{class:'campo'},h('label',{for:'c_'+q},'¿De quién es '+(tipo==='tel'?'este número de teléfono?':'este correo electrónico?')),sel),S.d[q]==='Otro'&&campo({k:q2,l:'Especifique de quién es'})];}
+const CONT={telefono:['Teléfono (10 dígitos)','tel'],correo:['Correo electrónico','email']};
+function estStep(){return[h('div',{class:'card'},h('h3',{},'Registro del estudio'),registro(),claveF('clave_ts','Clave de trabajadora social',10,false,'Identifica quién aplicó el estudio.'),...(window.asignadosCard?[asignadosCard()]:[])),h('div',{class:'card'},h('h3',{},'Datos del solicitante'),EST.slice(0,10).flatMap(f=>CONT[f.k]?contacto(f.k,CONT[f.k][0],CONT[f.k][1]):[campo(f)])),h('div',{class:'card'},h('h3',{},'Escuela'),h('p',{class:'nota'},'Colegio: '+(S.d.colegio||'—')+(S.d.nivel?' · '+S.d.nivel:'')),EST.slice(10).filter(f=>f.k!=='colegio'&&f.k!=='nivel').map(campo))];}
+const edadDe=(iso)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m)return'';const n=new Date(),a=n.getFullYear()-(+m[1])-(((n.getMonth()+1)<+m[2]||((n.getMonth()+1)==+m[2]&&n.getDate()<+m[3]))?1:0);return a>=0&&a<=99?String(a):'';};
+function llenaSol(f){const d=S.d;if(!f.n&&d.nombre)f.n=d.nombre;if(!f.e){const e=edadDe(d.fecha_nac);if(e)f.e=e;}if(!f.esc&&d.nivel)f.esc=d.nivel;if(!f.oc)f.oc='Estudiante';}
+function famInfo(){const F=S.d.fam.filter(f=>f.p),tf=S.d.tipo_familia||'',tiene=(p)=>F.some(f=>f.p===p),mi=F.length+(tiene('Solicitante')?0:1);
+ let max=mi;if(/^Divorciados/.test(tf)&&tiene('Padre')&&tiene('Madre'))max--;
+ if((tf==='Madre soltera'||tf==='Hijo huérfano de padre')&&tiene('Padre'))max--;
+ if((tf==='Padre soltero'||tf==='Hijo huérfano de madre')&&tiene('Madre'))max--;
+ const min=!tf?1:(['Nuclear','Extensa','Reconstruida'].includes(tf)?3:2);return{mi,max,min,tf};}
+function famStep(){syncPM();const out=[];
+ S.d.fam.forEach((f,i)=>{if(f.p==='Solicitante')llenaSol(f);const otros=S.d.fam.filter(x=>x!==f).map(x=>x.p),par=PAR.filter(x=>!(UNICO.includes(x)&&otros.includes(x)));
+  out.push(h('div',{class:'card'},h('div',{class:'row'},h('b',{},'Familiar '+(i+1)+(f.p?' · '+f.p:'')),h('button',{class:'lnk',onclick:()=>{if(PM[f.p])limpiar(PM[f.p]);S.d.fam.splice(i,1);if(!S.d.fam.length)S.d.fam.push({});save();render();}},'Quitar')),
+   fs(f,'p','Parentesco',par,(v,old)=>{if(v==='Solicitante')llenaSol(f);setPar(f,v,old);}),
+   f.p==='Otro'&&fi(f,'po','Especifique (ej. primo, abuelos, padrastro)'),
+   fi(f,'n','Nombre'),fs(f,'e','Edad',EDAD),fs(f,'esc','Escolaridad',ESTU),
+   f.p==='Solicitante'&&fi(f,'g','Grado actual que está cursando (especifique)'),
+   fs(f,'oc','Ocupación',PM[f.p]?OCUP:OCUPF)));});
+ out.push(h('button',{class:'sec add',onclick:()=>{S.d.fam.push({});save();render();}},'+ Agregar familiar'));
+ const I=famInfo(),opH=I.max>=I.min?rng(I.min,I.max):[],opD=rng(1,I.mi),av=[];
+ if(S.d.personas&&!opH.includes(S.d.personas)){delete S.d.personas;av.push('Las personas que habitan ya no coinciden con los integrantes o el tipo de familia. Elige de nuevo.');}
+ if(S.d.dep&&!opD.includes(S.d.dep)){delete S.d.dep;av.push('Los dependientes económicos ya no coinciden con los integrantes capturados. Elige de nuevo.');}
+ if(I.max<I.min)av.push('Con el tipo de familia «'+I.tf+'» deben vivir al menos '+I.min+' personas en la vivienda. Agrega en las tarjetas de arriba a los integrantes que faltan.');
+ out.push(h('div',{class:'card'},[{k:'tipo_familia',l:'Tipo de familia',t:'select',o:TIPOS,re:1},{k:'fam_obs',l:'Observaciones',t:'area'}].map(campo),
+  h('p',{class:'nota'},'Integrantes capturados: '+I.mi+' (incluye al solicitante). Habitan en la vivienda: '+(I.max>=I.min?(I.min===I.max?I.min:'de '+I.min+' a '+I.max):'—')+'. Dependientes: de 1 a '+I.mi+'.'),
+  av.map(t=>h('p',{class:'nota mal',role:'alert'},t)),
+  [{k:'personas',l:'Personas que habitan en la vivienda',t:'select',o:opH},{k:'dep',l:'Dependientes económicos',t:'select',o:opD},{k:'motivo',l:'Motivo por el cual solicita beca',t:'area'}].map(campo)));
+ return out;}
+function padre(p,tit){const oc=S.d[p+'oc'],f=[{k:p+'nombre',l:'Nombre'},{k:p+'oc',l:'Ocupación',t:'select',o:OCUP,re:1}];
+ if(oc==='Comerciante')f.push({k:p+'com',l:'Tipo de comercio'});
+ if(oc==='Empleado')f.push({k:p+'emp',l:'Nombre de la empresa'});
+ if(oc==='Empresario')f.push({k:p+'emp',l:'Empresa'});
+ if(oc==='Empleado')f.push({k:p+'pto',l:'Puesto'});
+ if(oc==='Servidor público')f.push({k:p+'dep',l:'Dependencia'},{k:p+'pto',l:'Puesto'});
+ if(oc==='Otro')f.push({k:p+'otro',l:'Especifique'});
+ f.push({k:p+'estu',l:'Último grado de estudios',t:'select',o:ESTU,re:1});
+ const e=S.d[p+'estu'];if(e==='Maestría'||e==='Doctorado')f.push({k:p+'estu_esp',l:e==='Maestría'?'¿En qué es la maestría? (especifique)':'¿En qué es el doctorado? (especifique)'});
+ return h('div',{class:'card'},h('h3',{},tit),f.map(campo));}
+const pct=(p)=>[{k:p+'_pct',l:'Porcentaje de beca',t:'select',o:['25%','50%','75%','100%','Otro'],re:1},...(S.d[p+'_pct']==='Otro'?[{k:p+'_pct_o',l:'Especifique el porcentaje (ej. 30%)'}]:[])];
+const FUENTE2=['N/A','Padre','Madre','Ambos padres','Pensión alimenticia','Negocio familiar o particular','Abuelos'];
+const refrendo=()=>/^Refrendo/.test(S.d.beca||'');
+function hijos(t,n){const d=S.d,k='hij_'+t;if(d[k]==='0')d[k]='N/A';const v=d[k],f=[{k,l:'Hijos en '+n,t:'select',o:['N/A',...rng(1,10)],re:1}];
+ if(!v||v==='N/A')return f;const esc=t==='esc',uno=v==='1';
+ if(esc){if(uno)f.push(h('p',{class:'nota'},'El hijo que estudia en esta escuela es el solicitante'+(d.nombre?': '+d.nombre:'')+'.'));
+  else{const nom=[...new Set([d.nombre,...(d.fam||[]).filter(x=>x.p==='Hermano'||x.p==='Hermana').map(x=>x.n)].filter(Boolean))];if(!d.hij_esc_sol&&d.nombre)d.hij_esc_sol=d.nombre;
+   f.push({k:'hij_esc_sol',l:'¿Cuál de ellos es el solicitante?',t:'select',o:nom});}
+  if(refrendo()){f.push(h('p',{class:'nota'},'La beca del solicitante es de refrendo (ver Calidad de beca en Estudiante); no se captura aquí.'));return f;}}
+ f.push({k:k+'_beca',l:uno?'¿Tiene beca?':'¿Alguno tiene beca?',t:'select',o:SN,re:1});
+ if(d[k+'_beca']==='Sí'){if(esc&&uno)d.hij_esc_quien='Solicitante';else if(!uno||!esc)f.push({k:k+'_quien',l:'¿Quién tiene la beca?'});
+  f.push(...pct(k),{k:k+'_gr',l:'Grado de estudios de quien tiene beca',t:'select',o:BGR});}
+ return f;}
+function padStep(){const f=[{k:'fuente',l:'Fuente de ingresos',t:'select',o:['Padre','Madre','Ambos padres']},{k:'fuente2',l:'Otra fuente de ingresos',t:'select',o:FUENTE2,re:1},
+ ...(S.d.fuente2==='Negocio familiar o particular'?[{k:'fuente2_esp',l:'Especifique el negocio familiar o particular'}]:[]),
+ ...hijos('esc','esta escuela'),...hijos('otra','otra escuela'),{k:'estudia',l:'¿El padre o la madre estudia?',t:'select',o:SN,re:1}];
+ if(S.d.estudia==='Sí')f.push({k:'est_esc',l:'Escuela'},{k:'est_niv',l:'Nivel de estudios'},{k:'est_beca',l:'¿Cuenta con beca?',t:'select',o:SN,re:1},...(S.d.est_beca==='Sí'?pct('est'):[]));
+ return[h('p',{class:'pen'},'Si ya capturaste al padre o a la madre en Familia, sus datos aparecen aquí solos.'),padre('p_','Datos del padre'),padre('m_','Datos de la madre'),h('div',{class:'card'},h('h3',{},'Otros datos de la familia'),f.map(x=>x.nodeType?x:campo(x)))];}
+function ingStep(){const T={im:'Ingresos mensuales',ia:'Ingresos extras anuales',gm:'Gastos mensuales',ga:'Gastos extras anuales'};
+ return[h('p',{},'Captura los montos en pesos. Los totales se calculan solos.')].concat(Object.keys(T).map(p=>{const d=h('details',{},h('summary',{},h('span',{},T[p]),h('span',{id:'sub_'+p},'')),G[p].map(x=>dinero(p,x)));if(p==='im')d.open=true;return d;}))
+ .concat([h('div',{class:'card'},[{k:'cubre',l:'Si hay déficit, ¿cómo cubre los demás gastos?',t:'area'}].map(campo))]);}
+const sumF=(a,k)=>(S.d[a]||[]).reduce((t,r)=>t+nD(r,k),0);
+function resStep(){const im=suma('im'),gm=suma('gm'),ia=suma('ia'),ga=suma('ga'),bm=im-gm,ba=ia-ga;
+ const R=PASOS.slice(0,9).map((p,i)=>[p.t,nFalt(i,true)===0,nFalt(i,true)]),todo=VALIDAR?R.every(r=>r[1]):PASOS.slice(0,9).every((p,i)=>nFalt(i)===0);
+ const fila=(t,v,c)=>h('tr',{},h('td',{},t),h('td',{class:c||''},mx(v)));
+const lista=leerE(),snap=JSON.stringify(S.d),yaG=S.gh===snap,msg=h('p',{class:'pen',role:'status'},yaG?'Estudio guardado ✓':'Guarda el estudio para poder iniciar otro.');
+ const bg=h('button',{class:'pri',style:'width:100%;margin-top:8px',onclick:()=>{if(!todo){msg.textContent='Hay secciones incompletas. Completa todos los campos para guardar.';msg.className='errm';return;}if(!S.d.clave_estudio){msg.textContent='Captura primero la clave del estudio (sección Estudiante).';msg.className='errm';return;}
+  const L=leerE(),r={clave:S.d.clave_estudio,nombre:S.d.nombre||'',ts:S.d.clave_ts||'',fecha:new Date().toISOString(),d:JSON.parse(JSON.stringify(S.d))},i=L.findIndex(x=>x.clave===r.clave);if(i>=0)L[i]=r;else L.push(r);
+  try{localStorage.setItem(LSE,JSON.stringify(L));S.gh=JSON.stringify(S.d);save();render();}catch(e){msg.textContent='No se pudo guardar en este dispositivo.';msg.className='errm';}}},yaG?'Guardar de nuevo':'Guardar estudio');
+ const btn=h('button',{class:'sec add',onclick:()=>{S=nuevo();save();go(0);}},'Iniciar nuevo estudio');if(!yaG)btn.disabled=true;
+ const gl=lista.length?h('div',{class:'card'},h('h3',{},'Estudios guardados en este dispositivo ('+lista.length+')'),lista.slice().reverse().map(x=>h('div',{class:'chk'},h('span',{},x.clave+(x.nombre?' · '+x.nombre:'')),h('span',{class:'ok'},fechaL(new Date(x.fecha))),DL?h('span',{class:'dl'},h('button',{class:'lnk2',onclick:()=>exportar(x,'xlsx')},'Excel'),h('button',{class:'lnk2',onclick:()=>exportar(x,'pdf')},'PDF')):null))):null;
+ return[h('div',{class:'card'},h('h3',{},'Avance'),R.map(r=>h('div',{class:'chk'},h('span',{},r[0]),h('span',{class:r[1]?'ok':'pen'},r[1]?'✓ Completo':'Faltan '+r[2])))),
+  h('div',{class:'card'},h('h3',{},'Resumen económico'),h('table',{},fila('Ingresos mensuales',im),fila('Gastos mensuales',gm),fila(bm<0?'Déficit mensual':'Superávit mensual',bm,bm<0?'neg':'pos'),fila('Ingresos anuales',ia),fila('Gastos anuales',ga),fila(ba<0?'Déficit anual':'Superávit anual',ba,ba<0?'neg':'pos'),fila('Deuda total',sumF('cred','mt')),fila('Abono mensual de créditos',sumF('cred','ab')),fila('Ahorro mensual',sumF('aho','ab')),fila('Costo mensual de salud',sumF('enf','cs')))),
+  ...(window.fotosCard?[fotosCard()]:[]),
+  h('p',{class:'pen'},'Los datos se guardan en este dispositivo.'),bg,msg,btn,gl,...(window.driveCard?[driveCard()]:[])];}
+// ===== Pestañas nuevas: Bienes, Salud, Créditos, Recreación y Observaciones =====
+const VIV=['Casa dúplex','Departamento','Casa de 1 planta','Casa de 2 plantas'],STV=['Propia pagada','Propia pagando','Casa prestada','Rentada'],PRES=['Abuelos','Hermanos','Tíos','Primos','Amigo'],INM=['Casa','Departamento','Terreno','Local'],DUE=['Padre','Madre','Tutor','Otro'];
+const MOB=['Escaso','Básico','Completo','Sobrado'],BEN=['Deteriorada','Regular','Buen estado','Excelente'],CONS=['Deteriorado','Regular funcional','Bueno','Excelente'],LIM=['Deficiente','Regular','Buena','Excelente'],ESPA=['Deficiente','Regular','Buena','Excelente'],BANOS=Array.from({length:9},(_,i)=>String(1+i*0.5)),DUEI=['Padre','Madre','Ambos padres','Tutor','Otro'];
+const CAT={'Nissan':['March','Versa','Sentra','Kicks','Tsuru','Tiida','Note','Altima','X-Trail','Frontier','NP300','Rogue','Pathfinder','Murano','Platina','V-Drive'],
+'Honda':['Fit','City','Civic','Accord','HR-V','CR-V','Pilot','Odyssey','BR-V','WR-V','Brio'],
+'Toyota':['Yaris','Corolla','Camry','Prius','Avanza','RAV4','Hilux','Tacoma','Tundra','Highlander','Sienna','Rush','Raize','Sequoia'],
+'Volkswagen':['Gol','Vento','Jetta','Polo','Virtus','Golf','Passat','Tiguan','Taos','T-Cross','Saveiro','Beetle','Sedán','Pointer','Derby','Amarok'],
+'Chevrolet':['Aveo','Spark','Beat','Sonic','Cavalier','Chevy','Onix','Cruze','Malibu','Trax','Tracker','Equinox','Captiva','Silverado','Suburban','Tahoe','S10','Camaro','Matiz','Tornado'],
+'Ford':['Fiesta','Focus','Fusion','Ka','Figo','Escape','Explorer','Edge','Ecosport','Territory','Bronco','Ranger','F-150','Lobo','Mustang','Expedition','Transit'],
+'Mazda':['Mazda 2','Mazda 3','Mazda 6','CX-3','CX-30','CX-5','CX-50','CX-9','CX-90','BT-50','MX-5'],
+'Kia':['Rio','Forte','K3','Soul','Sportage','Seltos','Sorento','Sonet','Carnival','Picanto','Niro','Optima'],
+'Hyundai':['Grand i10','Accent','Elantra','Verna','Tucson','Creta','Santa Fe','Kona','Ioniq','Atos','Venue','Palisade'],
+'SEAT':['Ibiza','León','Arona','Ateca','Toledo','Córdoba','Altea'],
+'Renault':['Kwid','Sandero','Logan','Duster','Stepway','Koleos','Captur','Clio','Oroch','Kangoo'],
+'Suzuki':['Swift','Ignis','Baleno','Ciaz','Vitara','S-Cross','Jimny','Ertiga','Dzire','XL7'],
+'Mitsubishi':['Mirage','Lancer','Outlander','ASX','Eclipse Cross','L200','Montero'],
+'Mercedes-Benz':['Clase A','Clase C','Clase E','CLA','GLA','GLB','GLC','GLE','Sprinter'],
+'BMW':['Serie 1','Serie 2','Serie 3','Serie 5','X1','X3','X5'],
+'Audi':['A1','A3','A4','A5','A6','Q2','Q3','Q5','Q7'],
+'Jeep':['Compass','Renegade','Wrangler','Cherokee','Grand Cherokee','Gladiator','Patriot'],
+'Dodge':['Attitude','Neon','Journey','Durango','Charger','Challenger'],
+'Chrysler':['Pacifica','Voyager','300','PT Cruiser'],
+'RAM':['700','1500','2500','ProMaster'],
+'GMC':['Sierra','Terrain','Acadia','Yukon'],
+'Fiat':['Uno','Palio','Mobi','Argo','Pulse','Strada','500'],
+'Peugeot':['208','301','308','2008','3008','Partner'],
+'Subaru':['Impreza','XV','Forester','Outback','WRX'],
+'MG':['MG 3','MG 5','MG GT','ZS','HS','RX8'],
+'JAC':['Sei 2','Sei 3','Sei 4','Sei 7','E-JS1','T6'],
+'Volvo':['XC40','XC60','XC90','S60'],
+'Chirey':['Tiggo 2','Tiggo 4','Tiggo 7','Arrizo 5'],
+'Lincoln':['Corsair','Aviator','Navigator'],
+'Mini':['Cooper','Countryman'],
+'Land Rover':['Evoque','Discovery','Defender'],
+'Porsche':['Macan','Cayenne','911']};
+const SP={b_coc:['Cocina','Cocinas',2],b_patio:['Patio','Patios',2],b_est:['Estudio','Estudios',2],b_com:['Comedor','Comedores',2],b_sala:['Sala','Salas',3]},spl=(k,v)=>v==='1'?SP[k][0]:v?SP[k][1]:SP[k][0]+'(s)';
+const MARCAS=Object.keys(CAT).sort((a,b)=>a.localeCompare(b,'es')).concat('Otra');
+const ANIOS=rng(1990,2027).reverse();
+const ENF=['Hipertensión','Diabetes','Cáncer','Alcoholismo','Otra enfermedad'],SERV=['IMSS/ISSSTE','Seguro Popular','Gastos médicos mayores','Médico particular','Medicina alternativa','Farmacias'];
+const TRA=['Urbano','Servicio particular (Uber, Didi, taxi)','Auto familiar','Transporte escolar','Caminando'];
+const ACT=['Excelente disponibilidad','Buena disponibilidad','Dificultad para concretar una cita','Cancelaron'],DESP=['Abierto a proporcionar datos','Seguridad en la información','Dificultad para precisar información','Negativo a dar datos','Incongruencia'];
+const INTE=['Bastante','Medianamente interesados','Poco interés'],DOCS=['Sí','No','Algunos'],ENTR=['Madre','Padre','Tutor','Solicitante'],SIT=['Baja','Baja superior','Media','Media superior','Alta'];
+const VAL=[['o_v_oc','Ocupación'],['o_v_es','Escolaridad'],['o_v_dep','Dependientes'],['o_v_tf','Tipo de familia'],['o_v_sal','Salud'],['o_v_viv','Vivienda'],['o_v_ing','Ingreso mensual'],['o_v_comp','Complementaria']];
+const valTot=(d)=>VAL.reduce((t,x)=>t+(parseFloat(d[x[0]])||0),0);
+function cp(o,k,l,t,opts,cb){const id='y'+Math.random().toString(36).slice(2,8),v=o[k]??'';let i;
+ if(t==='select'){i=h('select',{id},h('option',{value:''},'Seleccionar…'),(v&&!opts.includes(v)?opts.concat(v):opts).map(x=>h('option',{value:x},x)));i.value=v;i.addEventListener('change',()=>{o[k]=i.value;save();if(cb)cb(i.value);});}
+ else if(t==='money'){i=h('input',{id,type:'text',inputmode:'decimal',pattern:'[0-9.,]*',enterkeyhint:'done',autocomplete:'off',placeholder:'0.00'});i.value=fm(v);
+  i.addEventListener('input',()=>{o[k]=vivo(i);save();if(cb)cb();});
+  i.addEventListener('blur',()=>{const f=fm(i.value);i.value=f;o[k]=f;save();if(cb)cb();});
+  return h('div',{class:'campo'},h('label',{for:id},l),h('div',{class:'pre'},h('span',{},'$'),i));}
+ else if(t==='int'){i=h('input',{id,type:'text',inputmode:'numeric',pattern:'[0-9]*',enterkeyhint:'done',autocomplete:'off'});i.value=v;i.addEventListener('input',()=>{const c=i.value.replace(/\D/g,'').slice(0,3);if(c!==i.value)i.value=c;o[k]=c;save();if(opts&&opts.on)opts.on();});i.addEventListener('blur',()=>{const m=opts&&opts.max?opts.max():Infinity;if(i.value&&parseInt(i.value)>m){i.value=String(m);o[k]=i.value;save();}if(opts&&opts.on)opts.on();if(cb)cb();});}
+ else if(t==='dec'){i=h('input',{id,type:'text',inputmode:'decimal',pattern:'[0-9.,]*',enterkeyhint:'done',autocomplete:'off'});i.value=v;i.addEventListener('input',()=>{const c=i.value.replace(/[^0-9.]/g,'');if(c!==i.value)i.value=c;o[k]=c;save();if(cb)cb();});}
+ else if(t==='area'){i=h('textarea',{id,rows:4});i.value=v;i.addEventListener('input',()=>{o[k]=i.value;save();});ortog(i,(x)=>{o[k]=x;save();});}
+ else{i=h('input',{id,type:'text'});const af=AUTO[k];i.value=af?af(v):v;i.addEventListener('input',()=>{if(af)aplica(i,af);o[k]=i.value;save();});if(!af)ortog(i,(x)=>{o[k]=x;save();});}
+ return h('div',{class:'campo'},h('label',{for:id},l),i);}
+function filas(key,tit,campos,max,fijo){const A=S.d[key]=S.d[key]&&S.d[key].length?S.d[key]:[{}];
+ if(fijo)while(A.length<fijo)A.push({});const L=fijo?A.slice(0,fijo):A;
+ const out=L.map((r,i)=>h('div',{class:'card'+(fijo?' vehc':'')},h('div',{class:'row'},h('b',{},tit+' '+(i+1)),!fijo&&(A.length>1||Object.keys(r).length)?h('button',{class:'lnk',onclick:()=>{A.splice(i,1);if(!A.length)A.push({});save();render();}},'Quitar'):null),
+  (typeof campos==='function'?campos(r):campos).map((x)=>{if(x.nodeType)return x;const[k,l,t,o,re]=x;return cp(r,k,l,t,o,re?()=>render():updTot);})));
+ if(!fijo&&A.length<max)out.push(h('button',{class:'sec add',onclick:()=>{A.push({});save();render();}},'+ Agregar '+tit.toLowerCase()));return out;}
+const totC=(t,id)=>h('div',{class:'card tc'},h('span',{},t),h('b',{id},''));
+function updTot(){const T=(id,v,m)=>{const e=document.getElementById(id);if(e)e.textContent=m===0?String(v):mx(v);},sm=(a,k)=>(S.d[a]||[]).reduce((t,r)=>t+nD(r,k),0);
+ T('tt_deuda',sm('cred','mt'));T('tt_abono',sm('cred','ab'));T('tt_aho',sm('aho','mt'));T('tt_ahom',sm('aho','ab'));T('tt_salud',sm('enf','cs'));T('tt_val',valTot(S.d),0);}
+function plazo(o,kp,ky){const P=parseInt(o[kp])||0,Y=o[ky]===undefined||o[ky]===''?-1:parseInt(o[ky]);if(P&&Y>P)o[ky]='';
+ const out=[h('h4',{class:'sub2'},'Avance del crédito'),cp(o,kp,'Plazo total (años)','select',rng(1,40),()=>{if(parseInt(o[ky])>parseInt(o[kp]))o[ky]='';save();render();}),
+  cp(o,ky,'Años pagados a la fecha','select',P?rng(0,P):[],()=>render())];
+ if(!P)out.push(h('p',{class:'nota'},'Primero elige el plazo total para poder indicar los años pagados.'));
+ else{const y=o[ky]===''||o[ky]===undefined?null:parseInt(o[ky]);if(y!==null){const pc=Math.round(y/P*100);out.push(h('div',{class:'prg',role:'img','aria-label':pc+'% pagado'},h('i',{style:'width:'+pc+'%'})),h('p',{class:'nota'},'Llevan '+y+' de '+P+' años pagados ('+pc+'%). Faltan '+(P-y)+' años.'));}}
+ return out;}
+function estBloque(d,P,lab,C,re){const K=(x)=>P+x,st=d[K('status')];
+ return[C(K('status'),lab,'select',STV,re),
+  ...(st==='Propia pagada'?[C(K('valor'),'Valor estimado','money')]:[]),
+  ...(st==='Propia pagando'?[C(K('valor'),'Valor estimado','money'),...plazo(d,K('plazo'),K('pagados')),C(K('pago'),'Monto del pago mensual','money')]:[]),
+  ...(st==='Casa prestada'?[C(K('pres'),'Parentesco de quien la presta','select',PRES)]:[]),
+  ...(st==='Rentada'?[C(K('arr'),'Nombre del arrendador','text'),C(K('renta'),'Pago mensual','money')]:[])];}
+const ESTV=['Propio liquidado','Propio financiamiento','Prestado','De la empresa','Arrendado'];
+const vehCampos=(r)=>{const ms=CAT[r.mar];if(ms&&r.nom&&!ms.concat('Otro').includes(r.nom)){delete r.nom;delete r.nom_o;}
+ const bar=h('div',{class:'prg'},h('i',{})),txt=h('p',{class:'nota'}),upd=()=>{const T=parseInt(r.mt)||0,P=Math.min(parseInt(r.mp)||0,T);
+  if(!T||r.mp===undefined||r.mp===''){bar.style.display='none';txt.textContent=T?'Indica las mensualidades pagadas para ver el avance.':'Captura el total de mensualidades para ver el avance.';return;}
+  const pc=Math.round(P/T*100);bar.style.display='';bar.firstChild.style.width=pc+'%';txt.textContent='Llevan '+P+' de '+T+' pagos ('+pc+'%). Faltan '+(T-P)+' pagos.';};upd();
+ return[['mar','Marca','select',MARCAS,1],
+  ...(r.mar==='Otra'?[['mar_o','Especifique la marca','text'],['nom','Modelo','text']]:[['nom','Modelo','select',ms?ms.concat('Otro'):[],1],...(r.nom==='Otro'?[['nom_o','Especifique el modelo','text']]:[])]),
+  ['mod','Año','select',ANIOS],['val','Valor estimado','money'],['pro','Propietario','select',DUE,1],...(r.pro==='Otro'?[['pro_o','Propietario (especifique)','text']]:[]),
+  ['est','Estatus del vehículo','select',ESTV,1],
+  ...(r.est==='Propio financiamiento'?[['mt','Número de mensualidades a pagar','int',{max:()=>999,on:upd}],['mp','Mensualidades pagadas','int',{max:()=>parseInt(r.mt)||999,on:upd}],bar,txt,['pm','Costo de la mensualidad','money']]:[]),
+  ...(r.est==='Arrendado'?[['pm','Pago de la mensualidad','money']]:[])];};
+function bienStep(){const d=S.d,C=(k,l,t,o,cb)=>cp(d,k,l,t,o,cb),re=()=>render();
+ if(!d.b_pers&&d.personas)d.b_pers=d.personas;
+ const comp=[['b_dorm','Dormitorios'],['b_bano','Baños'],['b_coc','Cocina'],['b_sala','Salas'],['b_patio','Patios'],['b_est','Estudio'],['b_com','Comedores'],['b_coch','Cocheras'],['b_otc','Otros (especifique - Roof Garden, Cuarto de lavado, Terraza, etc.)']];
+ const out=[h('div',{class:'card'},h('h3',{},'Datos de la vivienda'),C('b_anios','Tiempo de vivir en el domicilio (años)','select',rng(0,60)),C('b_pers','Número de personas que viven ahí','select',rng(1,20)),C('b_tipo','Tipo de vivienda','select',VIV),...estBloque(d,'b_','Estatus de la vivienda',C,re)),
+  h('div',{class:'card'},h('h3',{},'Compartimentos de la vivienda'),comp.map(([k,l])=>k==='b_bano'?C(k,l,'select',BANOS):k==='b_otc'?C(k,l,'text'):SP[k]?C(k,spl(k,d[k]),'select',rng(1,SP[k][2]),re):C(k,l,'select',rng(0,10)))),
+  h('div',{class:'card'},h('h3',{},'Otros inmuebles'),C('b_otro','¿Poseen otro inmueble?','select',SN,re),
+   ...(d.b_otro==='Sí'?[C('b_otipo','Tipo de inmueble','select',INM),...estBloque(d,'b_o','Estatus del inmueble',C,re),C('b_ub','Ubicación','text'),C('b_prop','Propietario','select',DUEI)]:[])),
+  h('div',{class:'card'},h('h3',{},'Condiciones del mobiliario del inmueble'),C('b_mob','Mobiliario','select',MOB),C('b_limp','Limpieza','select',LIM),C('b_cal','Conservación del mobiliario','select',CONS),C('b_fach','Fachada','select',BEN),C('b_esp','Espacio','select',ESPA),C('b_conv','Conservación','select',BEN)),
+  h('div',{class:'card'},h('h3',{},'Vehículos que utiliza la familia'),C('b_veh','¿La familia utiliza vehículos?','select',SN,re))];
+ if(d.b_veh==='Sí'){if(!d.b_vn&&(d.veh_l||[]).some(r=>Object.keys(r).length))d.b_vn=String(Math.min(5,d.veh_l.filter(r=>Object.keys(r).length).length));
+  const cn=C('b_vn','¿Cuántos vehículos utiliza la familia?','select',rng(1,5),re);cn.classList.add('vehc');out[out.length-1].append(cn);
+  if(parseInt(d.b_vn))out.push(...filas('veh_l','Vehículo',vehCampos,5,parseInt(d.b_vn)));}
+ return out;}
+function saludStep(){const d=S.d,out=[h('div',{class:'card'},h('h3',{},'Enfermedades de la familia'),cp(d,'s_hay','¿Hay enfermedades que requieran tratamiento?','select',SN,()=>render()))];
+ if(d.s_hay==='Sí'){out.push(...filas('enf','Enfermedad',(r)=>[['m','Miembro familiar','select',PAR],['e','Enfermedad','select',ENF,null,1],...(r.e==='Otra enfermedad'?[['eo','¿Cuál enfermedad?','text']]:[]),['dur','Duración del tratamiento','text'],['cs','Costo mensual','money']].map(x=>x[5]?[x[0],x[1],x[2],x[3],1]:x),10),totC('Costo mensual total','tt_salud'));}
+ out.push(h('div',{class:'card'},h('h3',{},'Servicios médicos de la familia'),cp(d,'serv1','Servicio médico principal','select',SERV),cp(d,'serv2','Servicio médico adicional','select',SERV)));return out;}
+function credStep(){const d=S.d,re=()=>render(),out=[h('div',{class:'card'},h('h3',{},'Créditos'),cp(d,'cred_hay','¿Tienen créditos financieros?','select',SN,re))];
+ if(d.cred_hay==='Sí')out.push(...filas('cred','Crédito',[['i','Institución','text'],['mt','Monto total','money'],['ab','Abono mensual','money']],5),totC('Deuda total','tt_deuda'),totC('Total mensual','tt_abono'));
+ out.push(h('div',{class:'card'},h('h3',{},'Ahorro'),cp(d,'aho_hay','¿Tienen ahorros?','select',SN,re)));
+ if(d.aho_hay==='Sí')out.push(...filas('aho','Ahorro',[['i','Institución','text'],['mt','Monto total','money'],['ab','Ahorro mensual','money']],5),totC('Ahorro total','tt_aho'),totC('Total mensual de ahorro','tt_ahom'));return out;}
+function recStep(){const d=S.d,C=(k,l,t,o,cb)=>cp(d,k,l,t,o,cb),out=[h('div',{class:'card'},C('r_act','Actividades extraescolares del solicitante','select',SN,()=>render()),
+  ...(d.r_act==='Sí'?[C('r_act_d','¿Cuáles actividades?','text'),C('r_frec','Frecuencia con la que las realiza','text'),C('r_costo','Costo mensual','money')]:[]),
+  C('r_pas','Pasatiempos del solicitante','text'),C('r_horas','Horas que dedica al estudio (en casa)','select',rng(0,12)),C('r_tra','Transporte que usa el solicitante','select',TRA)),
+  h('h3',{class:'sub'},'Últimas vacaciones')];
+ out.push(...filas('vac','Vacaciones',[['p','Periodo o fecha','text'],['d','Destino','text'],['f','Frecuencia','text'],['c','Costo total','money']],3));return out;}
+function obsStep(){const d=S.d,C=(k,l,t,o,cb)=>cp(d,k,l,t,o,cb);
+ return[h('div',{class:'card'},h('h3',{},'Entrevista'),C('o_antes','Actitud antes de la entrevista','select',ACT),C('o_desp','Actitud después de la entrevista','select',DESP),C('o_docs','Tenían preparados todos los documentos','select',DOCS),C('o_int','Interés en obtener la beca','select',INTE),C('o_con','La entrevista se realizó con','select',ENTR),C('o_apl','Aplicó (trabajadora social)','text')),
+  h('div',{class:'card'},h('h3',{},'Valoración por categoría'),VAL.map(([k,l])=>C(k,l,'select',rng(0,10),updTot)),totC('Total de la valoración','tt_val')),
+  h('div',{class:'card'},h('h3',{},'Resultado'),C('o_cb','A) Calidad de beca','select',BEC),C('o_se','B) Situación económica','select',SIT),C('o_pr','C) Promedio del solicitante','dec')),
+  h('div',{class:'card'},h('h3',{},'Conclusiones'),C('o_cf','Aspecto familiar','area'),C('o_cs','Aspecto socioeconómico','area'),C('o_cl','Limitación económica','area'))];}
+
+// ===== Validación: todos los campos son obligatorios (los montos aceptan 0) =====
+const VALIDAR=false;   // true = todos los campos obligatorios; false = solo los vehículos son obligatorios
+let verErr=false;
+function faltantes(root,all){const out=[],vistos=new Set(),def=(suma('im')-suma('gm')<0)||(suma('ia')-suma('ga')<0);
+ const add=(el,msg)=>{const c=el.closest('.campo,.mon')||el;if(vistos.has(c))return;vistos.add(c);out.push({c,el,etq:((c.querySelector('label')||{}).textContent||el.getAttribute('aria-label')||'Campo').trim(),msg});};
+ root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='checkbox'||e.type==='file'||e.closest('.extra'))return;const v=(e.value||'').trim();
+  if(e.classList.contains('esp')){const a=e.closest('.mon').querySelector('.pre input'),n=parseFloat((a.value||'').replace(/,/g,''))||0;if(n>0&&!v)add(e,'especifique');return;}
+  if(e.id==='cubre'){if(!v&&def)add(e,'hay déficit');return;}
+  if(!v){add(e);return;}
+  if(e.type==='tel'&&!telOk(v))add(e,'deben ser 10 dígitos');else if(e.type==='email'&&!mailOk(v))add(e,'correo no válido');else if(e.id==='curp'&&v.length!==18)add(e,'deben ser 18 caracteres');});
+ root.querySelectorAll('.campo').forEach(c=>{const cs=c.querySelectorAll('input[type=checkbox]');if(cs.length&&![...cs].some(x=>x.checked))add(c,'marque al menos una');});
+ return VALIDAR||all?out:out.filter(x=>x.c.closest('.vehc'));}
+function rootDe(i){if(i===S.step)return $('#m');const d=document.createElement('div');d.append(...PASOS[i].b());return d;}
+const nFalt=(i,all)=>PASOS[i].id==='res'?0:faltantes(rootDe(i),all).length;
+function primerFallo(hasta){for(let i=0;i<hasta;i++)if(nFalt(i))return i;return -1;}
+function marcar(scroll){const m=$('#m');m.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));const old=m.querySelector('.avisoF');if(old)old.remove();
+ const f=faltantes(m);if(!f.length)return 0;
+ f.forEach(x=>{x.c.classList.add('bad');const d=x.c.closest('details');if(d)d.open=true;});
+ const lst=f.slice(0,8).map(x=>x.etq+(x.msg?' ('+x.msg+')':'')),mas=f.length-lst.length;
+ m.querySelector('h2').after(h('div',{class:'avisoF',role:'alert'},h('b',{},(f.length===1?'Falta 1 campo':'Faltan '+f.length+' campos')+' por llenar. No puedes avanzar hasta completarlos.'),h('ul',{},lst.map(t=>h('li',{},t))),mas>0?h('div',{},'…y '+mas+' más'):null));
+ if(scroll){const e=f[0].el;e.scrollIntoView({block:'center',behavior:'smooth'});try{e.focus({preventScroll:true});}catch(_){}}
+ return f.length;}
+function intentar(d){if(d<=S.step){go(d);return;}const j=primerFallo(d);if(j<0){go(d);return;}go(j);verErr=true;marcar(true);}
+['input','change'].forEach(ev=>document.addEventListener(ev,()=>{if(verErr)setTimeout(()=>marcar(false),0);}));
+
+const PASOS=[{id:'est',t:'Estudiante',b:estStep},{id:'fam',t:'Familia',b:famStep},{id:'pad',t:'Padres',b:padStep},{id:'bie',t:'Bienes',b:bienStep},{id:'sal',t:'Salud',b:saludStep},{id:'cre',t:'Créditos',b:credStep},{id:'rec',t:'Recreación',b:recStep},{id:'ing',t:'Ingresos y gastos',b:ingStep},{id:'obs',t:'Observaciones',b:obsStep},{id:'res',t:'Resumen',b:resStep}];
+function recalc(){updTot();for(const p in G){const s=$('#sub_'+p);if(s)s.textContent=mx(suma(p));}
+ const t=$('#tot');if(PASOS[S.step].id!=='ing'){t.hidden=true;return;}
+ const im=suma('im'),gm=suma('gm'),ia=suma('ia'),ga=suma('ga'),bm=im-gm,ba=ia-ga,
+ fila=(n,i,g,b)=>h('div',{class:'tr '+(b<0?'neg':'pos')},h('span',{class:'dt'},h('b',{},n),' Ing '+fm(i||0)+' · Gas '+fm(g||0)),h('b',{class:'bl'},(b<0?'Déficit ':'Superávit ')+mx(b)));
+ t.hidden=false;t.className='tot';t.replaceChildren(fila('Mensual',im,gm,bm),fila('Anual',ia,ga,ba));}
+function render(){const P=PASOS[S.step],m=$('#m');m.replaceChildren(h('h2',{},P.t),...P.b());
+ const c=$('#chips');c.replaceChildren(...PASOS.map((p,i)=>h('button',{class:i===S.step?'on':'',onclick:()=>intentar(i)},(i+1)+' '+p.t)));c.scrollLeft=c.children[S.step].offsetLeft-20;
+ $('#pb').style.width=((S.step+1)/PASOS.length*100)+'%';$('#pv').disabled=S.step===0;$('#nx').hidden=S.step===PASOS.length-1;recalc();if(verErr)marcar(false);}
+function go(i){verErr=false;S.step=Math.max(0,Math.min(PASOS.length-1,i));save();render();window.scrollTo(0,0);}
+$('#pv').onclick=()=>go(S.step-1);$('#nx').onclick=()=>intentar(S.step+1);
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
