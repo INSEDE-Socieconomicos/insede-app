@@ -3,7 +3,7 @@
              c = nombre del colegio; k = clave inicial por nivel.
              Un colegio sin claves { } se captura con clave y nivel a mano. */
 window.INSEDE_CFG = {
-  driveUrl: '',
+  driveUrl: 'https://script.google.com/macros/s/AKfycbxWQX_zcb-8wiMSfdshiIullNjudgjNJNiU6_Dl5BJYzWDa5-LSwy5aTFlCPzfNi5WVwg/exec',
   colegios: [
     { c: 'ALBERT EINSTEIN', k: { Preescolar: 'CAEK-', Primaria: 'CAEP-' } },
     { c: 'ALFRED BINET', k: { Preescolar: 'CABK-', Primaria: 'CABP-' } },
