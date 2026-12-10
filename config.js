@@ -1,5 +1,7 @@
 /* Configuración de la app INSEDE.
-   driveUrl: https://script.google.com/macros/s/AKfycbxWQX_zcb-8wiMSfdshiIullNjudgjNJNiU6_Dl5BJYzWDa5-LSwy5aTFlCPzfNi5WVwg/exec,
+   driveUrl: pega aquí la dirección (URL) de la "aplicación web" de Apps Script
+             que termina en /exec. Ejemplo: 'https://script.google.com/macros/s/XXXX/exec'
+   colegios: catálogo (fuente: LISTADO DE COLEGIOS Y CLAVES.xlsx).
              c = nombre del colegio; k = clave inicial por nivel.
              Un colegio sin claves { } se captura con clave y nivel a mano. */
 window.INSEDE_CFG = {

@@ -1,7 +1,7 @@
 /* Service worker: permite abrir la app sin internet.
    Cada vez que publiques cambios, sube el número de VERSION. */
-const VERSION = 'insede-v4';
-const ARCHIVOS = ['./', 'index.html', 'drive.js', 'config.js', 'manifest.webmanifest', 'admin.html',
+const VERSION = 'insede-v69';
+const ARCHIVOS = ['./', 'index.html', 'drive.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
