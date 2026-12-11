@@ -196,7 +196,7 @@ function cargarAsignado(e, todos) {
   { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; save(); go(0); return; } }   // continúa donde se quedó
   if (S.d.clave_asignada) { S = nuevo(); }   // estudio nuevo: empieza en limpio
   Object.assign(S.d, { clave_asignada: true, clave_estudio: e.clave, colegio: e.colegio, colegio_sel: e.colegio, nivel: e.nivel_cursara || e.nivel || S.d.nivel, nivel_actual: e.nivel || '', grado: e.grado_cursara || S.d.grado, ciclo: e.ciclo || S.d.ciclo,
-    nombre: nomP([e.alumno, e.apellidos].join(' ').replace(/\s+/g, ' ').trim()), domicilio: e.domicilio || S.d.domicilio, cruce: e.cruce || S.d.cruce || '', cruce1: undefined, cruce2: undefined, colonia: e.colonia || S.d.colonia || '', cp: String(e.cp || S.d.cp || ''), municipio: e.municipio || S.d.municipio || '', telefono: String(e.telefono || '').replace(/\D/g, '').slice(-10) || S.d.telefono });
+    nombre: nomP([e.alumno, e.apellidos].join(' ').replace(/\s+/g, ' ').trim()), domicilio: e.domicilio || S.d.domicilio, num_ext: e.num_ext || S.d.num_ext || '', num_int: e.num_int || S.d.num_int || '', fracc: e.fracc || S.d.fracc || '', cruce: e.cruce || S.d.cruce || '', cruce1: undefined, cruce2: undefined, colonia: e.colonia || S.d.colonia || '', cp: String(e.cp || S.d.cp || ''), municipio: e.municipio || S.d.municipio || '', telefono: String(e.telefono || '').replace(/\D/g, '').slice(-10) || S.d.telefono });
   delete S.d.manual;
   if (/^Nueva$/i.test(e.beca)) S.d.beca = 'Nueva'; else if (/^Refrendo en un \d+%$/.test(e.beca || '')) S.d.beca = e.beca;   // refrendo con su % de beca actual
   S.d.familia = e.familia || ''; S.d.hermanos_claves = e.hermanos || '';
@@ -457,7 +457,8 @@ function ordenRuta(P, ini) {
 const gmDir = (pts, origen) => { const q = (p) => p.dir || (p.lat + ',' + p.lng), e = encodeURIComponent, o = origen || pts[0], rest = origen ? pts : pts.slice(1);
   if (!rest.length) return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + e(q(o));
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + e(q(o)) + '&destination=' + e(q(rest[rest.length - 1])) + (rest.length > 1 ? '&waypoints=' + e(rest.slice(0, -1).map(q).join('|')) : ''); };
-const dirTxtE = (e) => e.ubicacion === 'Manual' ? '' : [String(e.domicilio || '').replace(/\s*(\bint\.?|\binterior|\bdepto\.?|\bdpto\.?|#)\s*[\w-]+\s*$/i, ''), e.colonia, e.cp ? 'C.P. ' + e.cp : '', e.municipio, 'México'].filter(x => String(x || '').trim()).join(', ');
+const domE = (e) => [e.domicilio, e.num_ext, e.num_int ? 'Int. ' + e.num_int : ''].filter(Boolean).join(' ');
+const dirTxtE = (e) => e.ubicacion === 'Manual' ? '' : [[String(e.domicilio || '').replace(/\s*(\bint\.?|\binterior|\bdepto\.?|\bdpto\.?|#)\s*[\w-]+\s*$/i, ''), /^s\/?n$/i.test(e.num_ext || '') ? '' : e.num_ext].filter(Boolean).join(' '), e.fracc, e.colonia, e.cp ? 'C.P. ' + e.cp : '', e.municipio, 'México'].filter(x => String(x || '').trim()).join(', ');
 async function agendarAPI(claves, cita) {
   const token = localStorage.getItem(LST) || '';
   const r = await fetch(urlDrive(), { method: 'POST', body: JSON.stringify({ accion: 'agendar', token, ses: (sesionTS() || {}).ses, claves, cita }) }), j = await r.json();
@@ -528,7 +529,7 @@ async function mapaTS(L) {
     /* lista de paradas */
     lista.replaceChildren(...[...R.map((p, i) => paradaTS(p, i, R, nom, pinta, aviso, L, cerrar)),
       sinUb.length ? h('div', { class: 'card', style: 'margin-top:10px' }, h('b', {}, 'Sin ubicación en el mapa (' + sinUb.length + ')'), h('p', { class: 'nota' }, 'La oficina puede acomodar estos domicilios en su mapa. Mientras, ábrelos en Google Maps:'),
-        ...sinUb.map(e => h('div', { class: 'maprow' }, h('span', {}, e.clave + ' · ' + nom(e) + ' — ' + [e.domicilio, e.colonia, e.municipio].filter(Boolean).join(', ')), h('a', { class: 'btnlink', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([e.domicilio, e.colonia, e.cp, e.municipio, 'México'].filter(Boolean).join(', ')), target: '_blank', rel: 'noopener' }, 'Buscar')))) : null].filter(Boolean));
+        ...sinUb.map(e => h('div', { class: 'maprow' }, h('span', {}, e.clave + ' · ' + nom(e) + ' — ' + [domE(e), e.fracc, e.colonia, e.municipio].filter(Boolean).join(', ')), h('a', { class: 'btnlink', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([[e.domicilio, e.num_ext].filter(Boolean).join(' '), e.fracc, e.colonia, e.cp, e.municipio, 'México'].filter(Boolean).join(', ')), target: '_blank', rel: 'noopener' }, 'Buscar')))) : null].filter(Boolean));
     if (mp) setTimeout(() => mp.invalidateSize(), 50);
   };
   pinta();
@@ -544,7 +545,7 @@ function paradaTS(p, i, R, nom, pinta, aviso, L, cerrar) {
     h('div', { class: 'mapinfo' },
       ...p.est.map(e => h('b', {}, e.clave + ' · ' + nom(e))),
       h('small', {}, [...new Set(p.est.map(e => e.colegio))].join(' · ')),
-      h('small', {}, [e0.domicilio, e0.colonia, e0.municipio].filter(Boolean).join(', ') + (ant ? ' · ' + kmEntre(ant, p).toFixed(1) + ' km de la anterior' : '')),
+      h('small', {}, [domE(e0), e0.fracc, e0.colonia, e0.municipio].filter(Boolean).join(', ') + (ant ? ' · ' + kmEntre(ant, p).toFixed(1) + ' km de la anterior' : '')),
       !e0.municipio && !e0.cp && e0.ubicacion !== 'Manual' ? h('small', { style: 'color:#b26a00;font-weight:600' }, '⚠ Domicilio incompleto (sin colonia, C.P. ni municipio): Google Maps puede no encontrarlo. Pide a la oficina que lo complete.') : null,
       c ? h('small', { style: 'color:var(--az);font-weight:700' }, '📅 ' + citaFmt(c)) : h('small', {}, 'Sin cita'),
       h('div', { class: 'maprow' },
