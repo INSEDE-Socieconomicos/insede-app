@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="config.js"></script>
-<script src="drive.js"></script>
+<script src="config.js?v=75"></script>
+<script src="drive.js?v=75"></script>
 <style>
 :root{--bg:#f3f6f9;--card:#fff;--tx:#1b2631;--mut:#5b6b7b;--ln:#d2dce6;--az:#0196DB;--ok:#1b8a4b;--bad:#c93b3b;--sh:0 1px 3px rgba(20,40,60,.12);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161e;--card:#17222d;--tx:#e6edf3;--mut:#9aaebf;--ln:#2a3a49;--ok:#4cc27f;--bad:#ff7b7b;--sh:none;color-scheme:dark;--ibg:#11283a;--iln:#2c5675;--itx:#d9ecfa}}
@@ -1344,5 +1344,8 @@ function render(){cruceSync(S.d);becaSync(S.d);{const se=window.sesionTS&&sesion
 function go(i){verErr=false;window.verTodo=false;S.step=Math.max(0,Math.min(PASOS.length-1,i));save();render();window.scrollTo(0,0);}
 $('#pv').onclick=()=>go(S.step-1);$('#nx').onclick=()=>intentar(S.step+1);
 render();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Actualización automática: al publicar una versión nueva, la app la descarga y se recarga sola (sin perder lo capturado: se guarda en el dispositivo) */
+if('serviceWorker' in navigator&&location.protocol==='https:'){let rec=false;const hay=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec||!hay)return;rec=true;location.reload();});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});});}).catch(()=>{});}
 </script></body></html>
