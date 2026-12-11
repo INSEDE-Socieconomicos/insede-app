@@ -49,6 +49,15 @@ async function comprimir(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/* En computadora no hay cámara para fotos: solo se adjuntan archivos (también se pueden arrastrar a la tarjeta) */
+const esPC = () => { try { return matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) { return false; } };
+function soltarAqui(el, fn) {
+  el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drop'); });
+  el.addEventListener('dragleave', () => el.classList.remove('drop'));
+  el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('drop');
+    const fs = [...(e.dataTransfer && e.dataTransfer.files || [])].filter((f) => /^image\//.test(f.type)); if (fs.length) fn(fs); });
+}
+
 /* ---------- Tarjeta: Fotos de documentos (en Resumen) ---------- */
 function fotosCard() {
   const clave = (typeof famClave === 'function' ? famClave() : S.d.clave_estudio) || '';
@@ -56,11 +65,11 @@ function fotosCard() {
   if (famModo()) card.append(h('p', { class: 'nota' }, 'Estudio familiar: las fotos se toman una sola vez y se envían en el estudio de cada uno de los ' + S.d.alumnos.length + ' alumnos.'));
   if (!clave) { card.append(h('p', { class: 'nota' }, 'Captura primero la clave del estudio (sección Estudiante) para poder agregar fotos.')); return card; }
   const sel = h('select', { id: 'f_tipo', 'aria-label': 'Tipo de documento' }, TIPOS_DOC.map((t) => h('option', { value: t }, t)));
-  const inp = h('input', { type: 'file', accept: 'image/*', multiple: 'multiple', style: 'display:none' });
+  const inp = h('input', { type: 'file', accept: 'image/*', multiple: 'multiple', style: 'display:none' }), cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'display:none' });
   const est = h('p', { class: 'nota', role: 'status' }, '');
   const grid = h('div', { class: 'fotos' });
   const pintar = async () => {
-    const L = await FDB.deClave(clave);
+    const L = (await FDB.deClave(clave)).filter((f) => !f.casa);
     grid.replaceChildren(...L.map((f) => {
       const u = URL.createObjectURL(f.blob);
       return h('div', { class: 'foto' }, h('img', { src: u, alt: f.tipo }), h('span', {}, f.tipo),
@@ -68,17 +77,25 @@ function fotosCard() {
     }));
     est.textContent = L.length ? L.length + (L.length === 1 ? ' foto guardada' : ' fotos guardadas') + ' en este dispositivo.' : 'Aún no hay fotos para este estudio.';
     const cl = String(S.d.hermanos_claves || '').split(',').map(x => x.trim()).filter(Boolean);
-    if (cl.length) { let n = 0, de = ''; for (const k of cl) { const f = await FDB.deClave(k); if (f.length) { n += f.length; de = de || k; } }
+    if (cl.length) { let n = 0, de = ''; for (const k of cl) { const f = (await FDB.deClave(k)).filter((x) => !x.casa); if (f.length) { n += f.length; de = de || k; } }
       if (n) est.textContent += ' Los documentos de la familia ya se fotografiaron en el estudio ' + de + ' (hermano): no es necesario tomarlos otra vez.'; }
   };
-  inp.addEventListener('change', async () => {
-    const fs = [...inp.files]; inp.value = ''; if (!fs.length) return;
-    est.textContent = 'Guardando fotos…';
+  const guarda = async (fs) => {
+    if (!fs.length) return;
+    est.textContent = 'Guardando ' + (fs.length === 1 ? 'foto' : fs.length + ' fotos') + '…';
     for (const f of fs) { try { await FDB.agregar({ clave, tipo: sel.value, fecha: Date.now(), blob: await comprimir(f) }); } catch (e) { est.textContent = 'No se pudo guardar una foto.'; } }
     pintar();
-  });
+  };
+  const toma = (x) => () => { const fs = [...x.files]; x.value = ''; guarda(fs); };
+  inp.addEventListener('change', toma(inp)); cam.addEventListener('change', toma(cam));
+  soltarAqui(card, guarda);
   card.append(h('div', { class: 'campo' }, h('label', { for: 'f_tipo' }, 'Tipo de documento'), sel),
-    h('button', { class: 'sec add', onclick: () => inp.click() }, '📷 Tomar o elegir foto'), inp, grid, est);
+    h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;justify-content:flex-start' },
+      esPC() ? null : h('button', { class: 'sec', onclick: () => cam.click() }, '📷 Tomar foto'),
+      h('button', { class: 'sec', onclick: () => inp.click() }, '📎 Adjuntar fotos recibidas (correo o WhatsApp)')),
+    h('p', { class: 'nota' }, esPC() ? 'Elige las fotos guardadas en la computadora o arrástralas a este recuadro. Primero selecciona el tipo de documento.'
+      : 'Si la familia mandó las fotos por correo o WhatsApp, guárdalas en el teléfono y adjúntalas aquí. Primero selecciona el tipo de documento.'),
+    inp, cam, grid, est);
   pintar();
   return card;
 }
@@ -560,11 +577,11 @@ async function fotosCasaPDF(clave) {
     for (const f of L) out.push({ tipo: f.tipo, ...(await jpgPDF(f.blob)) }); return out; } catch (e) { return []; }
 }
 function fotosCasaCard() {
-  const card = h('div', { class: 'card' }, h('h3', {}, 'Fotos de la vivienda'), h('p', { class: 'nota' }, 'Al terminar la entrevista, toma de 3 a 4 fotos ilustrativas de la casa. Van en la última hoja del reporte.'));
+  const card = h('div', { class: 'card' }, h('h3', {}, 'Fotos de la vivienda'), h('p', { class: 'nota' }, 'Al terminar la entrevista, toma de 3 a 4 fotos ilustrativas de la casa, o adjunta las que la familia haya enviado por correo o WhatsApp. Van en la última hoja del reporte.'));
   if (OFI) { card.append(h('p', { class: 'nota' }, (OFIC && OFIC.fotosCasa && OFIC.fotosCasa.length ? OFIC.fotosCasa.length + ' fotos tomadas por la trabajadora social. ' : 'Este estudio no tiene fotos de la vivienda. ') + 'Desde la oficina no se cambian.')); return card; }
   const clave = claveFotos();
   if (!clave) { card.append(h('p', { class: 'nota' }, 'Captura primero la clave del estudio (sección Estudiante) para poder tomar fotos.')); return card; }
-  const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'display:none' }), gal = h('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+  const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'display:none' }), gal = h('input', { type: 'file', accept: 'image/*', multiple: 'multiple', style: 'display:none' });
   const est = h('p', { class: 'nota', role: 'status' }, ''), grid = h('div', { class: 'fotos casa' }), bts = h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' });
   const pintar = async () => {
     let L = []; try { L = (await FDB.deClave(clave)).filter(f => f.casa).sort((a, b) => a.fecha - b.fecha); } catch (e) {}
@@ -572,7 +589,7 @@ function fotosCasaCard() {
     grid.replaceChildren(...L.map((f, i) => { const u = URL.createObjectURL(f.blob);
       return h('div', { class: 'foto' }, h('img', { src: u, alt: 'Foto ' + (i + 1) + ' de la vivienda' }), h('button', { 'aria-label': 'Quitar foto', onclick: async () => { await FDB.quitar(f.id); pintar(); } }, '×')); }));
     const lleno = L.length >= 4;
-    bts.replaceChildren(...(lleno ? [] : [h('button', { class: 'sec add', style: 'width:auto', onclick: () => cam.click() }, '📷 Tomar foto'), h('button', { class: 'lnk2', onclick: () => gal.click() }, 'Elegir de la galería')]));
+    bts.replaceChildren(...(lleno ? [] : [esPC() ? null : h('button', { class: 'sec add', style: 'width:auto', onclick: () => cam.click() }, '📷 Tomar foto'), h('button', { class: esPC() ? 'sec add' : 'lnk2', style: esPC() ? 'width:auto' : '', onclick: () => gal.click() }, '📎 Adjuntar fotos recibidas (correo o WhatsApp)')].filter(Boolean)));
     est.className = 'nota' + (L.length < 3 ? ' mal' : '');
     est.textContent = L.length >= 3 ? L.length + ' de 4 fotos ✓' + (lleno ? ' (máximo alcanzado)' : '') : 'Llevas ' + L.length + ' de mínimo 3 fotos.';
   };
@@ -580,7 +597,8 @@ function fotosCasaCard() {
     let n = (await FDB.deClave(clave)).filter(f => f.casa).length;
     for (const f of fs) { if (n >= 4) break; try { await FDB.agregar({ clave, casa: true, tipo: 'Vivienda', fecha: Date.now(), blob: await comprimir(f) }); n++; } catch (e) { est.textContent = 'No se pudo guardar una foto.'; } }
     pintar(); };
-  cam.addEventListener('change', () => agrega(cam)); gal.addEventListener('change', () => agrega(gal));
+  const agregaL = async (fs) => { const dt = { files: fs, value: '' }; await agrega(dt); };
+  cam.addEventListener('change', () => agrega(cam)); gal.addEventListener('change', () => agrega(gal)); soltarAqui(card, agregaL);
   card.append(bts, cam, gal, grid, est);
   pintar();
   return card;
