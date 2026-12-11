@@ -465,6 +465,7 @@ async function agendarAPI(claves, cita) {
   if (!j.ok && (j.error === 'sesion' || j.error === 'codigo')) throw new Error('Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.');
   if (!j.ok) throw new Error(j.error || 'No se pudo agendar');
 }
+const ahoraISO = () => { const t = new Date(), p = (n) => String(n).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) + 'T' + p(t.getHours()) + ':' + p(t.getMinutes()); };
 const hoyISO = () => { const t = new Date(), p = (n) => String(n).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); };
 /* Cada familia es una visita aparte, aunque viva en el mismo coto o colonia que otra (Google puede darles el mismo punto):
    los pines que caen en el mismo lugar se separan unos metros para que se vean y se agenden por separado */
@@ -527,10 +528,11 @@ async function mapaTS(L) {
       R.length ? h('p', { class: 'nota' }, R.length + (R.length === 1 ? ' domicilio' : ' domicilios') + ' · ' + km.toFixed(1) + ' km en línea recta' + (ST.modo === 'todos' ? ' · orden sugerido por cercanía' : '')) : h('p', { class: 'nota' }, ST.modo === 'dia' ? 'No tienes visitas agendadas ese día.' : 'Ninguno de tus estudios tiene ubicación en el mapa todavía.'),
       R.length ? h('div', { class: 'maprow' }, ...tramos.map((t, i) => h('a', { class: 'btnlink', href: gmDir(t, i === 0 ? ST.ini : null), target: '_blank', rel: 'noopener' }, tramos.length > 1 ? 'Abrir tramo ' + (i + 1) + ' en Google Maps' : 'Abrir la ruta en Google Maps'))) : null,
       R.length ? h('details', { class: 'mapag' }, h('summary', {}, 'Agendar toda esta ruta en un día'),
-        h('div', { class: 'maprow' }, (() => { const f = h('input', { type: 'date', value: ST.dia, 'aria-label': 'Día' }); f.addEventListener('change', () => { ST.dia = f.value || hoyISO(); }); return f; })(), horaI, durI),
+        h('div', { class: 'maprow' }, (() => { const f = h('input', { type: 'date', value: ST.dia < hoyISO() ? hoyISO() : ST.dia, min: hoyISO(), 'aria-label': 'Día' }); f.addEventListener('change', () => { ST.dia = f.value && f.value >= hoyISO() ? f.value : hoyISO(); f.value = ST.dia; }); return f; })(), horaI, durI),
         h('button', { class: 'pri', onclick: async (ev) => {
           const b = ev.currentTarget; b.disabled = true; aviso.textContent = 'Agendando…';
           try { let [hh, mm] = ST.hora.split(':').map(Number); hh = hh || 9; mm = mm || 0;
+            if (ST.dia < hoyISO() || ST.dia + 'T' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') < ahoraISO()) throw new Error('No se puede agendar en una fecha u hora que ya pasó. Elige una fecha a partir de hoy.');
             { let h2 = hh, m2 = mm; const enR = new Set(R.flatMap(p => p.est.map(e => e.clave)));
               for (const p of R) { const c = ST.dia + 'T' + String(h2).padStart(2, '0') + ':' + String(m2).padStart(2, '0'), ch = choqueCita(c, [...enR], L, nom); if (ch) throw new Error(ch); m2 += ST.dur; h2 += Math.floor(m2 / 60); m2 %= 60; }
               if (ST.dur < MIN_ENTRE_VISITAS) throw new Error('Deja al menos 1 hora entre familias distintas.'); }
@@ -555,9 +557,9 @@ function choqueCita(v, claves, L, nom) {
 }
 function paradaTS(p, i, R, nom, pinta, aviso, L, cerrar) {
   const ant = i ? R[i - 1] : null, e0 = p.est[0], c = p.est.map(e => e.cita || '').sort().find(Boolean) || '';
-  const fi = h('input', { type: 'datetime-local', value: c, 'aria-label': 'Fecha y hora de la cita' });
+  const fi = h('input', { type: 'datetime-local', value: c, min: hoyISO() + 'T00:00', 'aria-label': 'Fecha y hora de la cita' });
   const caja = h('div', { class: 'maprow', style: 'display:none' }, fi,
-    h('button', { class: 'pri', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { const v = (fi.value || '').slice(0, 16), ch = choqueCita(v, p.est.map(e => e.clave), L, nom); if (ch) { aviso.className = 'nota mal'; aviso.textContent = ch; b.disabled = false; return; } aviso.className = 'nota'; await agendarAPI(p.est.map(e => e.clave), v); p.est.forEach(e => e.cita = v); aviso.textContent = v ? 'Cita guardada: ' + citaFmt(v) : 'Cita quitada.'; pinta(); } catch (x) { aviso.textContent = x.message; b.disabled = false; } } }, 'Guardar cita'),
+    h('button', { class: 'pri', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { const v = (fi.value || '').slice(0, 16), ch = v && v < ahoraISO() ? 'No se puede agendar en una fecha u hora que ya pasó. Elige una fecha a partir de hoy.' : choqueCita(v, p.est.map(e => e.clave), L, nom); if (ch) { aviso.className = 'nota mal'; aviso.textContent = ch; b.disabled = false; return; } aviso.className = 'nota'; await agendarAPI(p.est.map(e => e.clave), v); p.est.forEach(e => e.cita = v); aviso.textContent = v ? 'Cita guardada: ' + citaFmt(v) : 'Cita quitada.'; pinta(); } catch (x) { aviso.textContent = x.message; b.disabled = false; } } }, 'Guardar cita'),
     c ? h('button', { class: 'lnk2', onclick: async () => { try { await agendarAPI(p.est.map(e => e.clave), ''); p.est.forEach(e => e.cita = ''); aviso.textContent = 'Cita quitada.'; pinta(); } catch (x) { aviso.textContent = x.message; } } }, 'Quitar cita') : null);
   return h('div', { class: 'mapst' },
     h('div', { class: 'mapn' }, String(i + 1)),
