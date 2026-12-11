@@ -466,12 +466,20 @@ async function agendarAPI(claves, cita) {
   if (!j.ok) throw new Error(j.error || 'No se pudo agendar');
 }
 const hoyISO = () => { const t = new Date(), p = (n) => String(n).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); };
+/* Cada familia es una visita aparte, aunque viva en el mismo coto o colonia que otra (Google puede darles el mismo punto):
+   los pines que caen en el mismo lugar se separan unos metros para que se vean y se agenden por separado */
+function separaPins(P) {
+  const vistos = {};
+  P.forEach(p => { const c = p.lat.toFixed(4) + ',' + p.lng.toFixed(4), n = vistos[c] = (vistos[c] || 0) + 1;
+    if (n > 1) { const a = (n - 1) * 2.4, r = 0.00012 * Math.ceil((n - 1) / 6); p.lat += r * Math.sin(a); p.lng += r * Math.cos(a); } });
+}
 async function mapaTS(L) {
   const nom = (x) => nomP([x.alumno, x.apellidos].join(' ').replace(/\s+/g, ' ').trim());
   /* un punto por domicilio */
   const P = [], sinUb = [];
   L.forEach(e => { const la = +e.lat, lo = +e.lng; if (e.lat === '' || e.lat == null || !isFinite(la) || !isFinite(lo)) { sinUb.push(e); return; }
-    const k = la.toFixed(5) + ',' + lo.toFixed(5); let p = P.find(x => x.k === k); if (!p) { p = { k, lat: la, lng: lo, est: [], dir: dirTxtE(e) }; P.push(p); } p.est.push(e); });
+    const k = e.familia ? 'F:' + e.familia : 'E:' + e.colegio + '|' + e.clave; let p = P.find(x => x.k === k); if (!p) { p = { k, lat: la, lng: lo, est: [], dir: dirTxtE(e) }; P.push(p); } p.est.push(e); });
+  separaPins(P);
   const citaDe = (p) => p.est.map(e => e.cita || '').sort().find(Boolean) || '';
   const ST = { dia: hoyISO(), modo: 'todos', ini: null, hora: '09:00', dur: 90 };
   const ov = h('div', { class: 'mapov', role: 'dialog', 'aria-label': 'Mapa de mis visitas' }), cuerpo = h('div', { class: 'mapcu' }), mapa = h('div', { class: 'mapdiv' }), aviso = h('p', { class: 'nota', role: 'status' }, '');
@@ -523,6 +531,9 @@ async function mapaTS(L) {
         h('button', { class: 'pri', onclick: async (ev) => {
           const b = ev.currentTarget; b.disabled = true; aviso.textContent = 'Agendando…';
           try { let [hh, mm] = ST.hora.split(':').map(Number); hh = hh || 9; mm = mm || 0;
+            { let h2 = hh, m2 = mm; const enR = new Set(R.flatMap(p => p.est.map(e => e.clave)));
+              for (const p of R) { const c = ST.dia + 'T' + String(h2).padStart(2, '0') + ':' + String(m2).padStart(2, '0'), ch = choqueCita(c, [...enR], L, nom); if (ch) throw new Error(ch); m2 += ST.dur; h2 += Math.floor(m2 / 60); m2 %= 60; }
+              if (ST.dur < MIN_ENTRE_VISITAS) throw new Error('Deja al menos 1 hora entre familias distintas.'); }
             for (const p of R) { const c = ST.dia + 'T' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); await agendarAPI(p.est.map(e => e.clave), c); p.est.forEach(e => e.cita = c); mm += ST.dur; hh += Math.floor(mm / 60); mm %= 60; }
             aviso.textContent = 'Listo: ' + R.length + ' visitas agendadas el ' + citaFmt(ST.dia + 'T00:00').split(',')[0] + '.'; ST.modo = 'dia'; ST.orden = 'hora'; pinta();
           } catch (e) { aviso.textContent = e.message; } finally { b.disabled = false; } } }, 'Agendar en este orden')) : null].filter(Boolean));
@@ -534,11 +545,19 @@ async function mapaTS(L) {
   };
   pinta();
 }
+/* Una TS no puede tener dos familias distintas a la misma hora: entre visitas debe haber al menos 1 hora */
+const MIN_ENTRE_VISITAS = 60;
+function choqueCita(v, claves, L, nom) {
+  if (!v) return '';
+  const t = new Date(v).getTime(), set = new Set(claves);
+  const o = (L || []).find(e => e.cita && !set.has(e.clave) && Math.abs(new Date(e.cita).getTime() - t) < MIN_ENTRE_VISITAS * 60000);
+  return o ? 'Ya tienes la visita de ' + o.clave + ' · ' + nom(o) + ' el ' + citaFmt(o.cita) + '. Deja al menos 1 hora entre familias distintas.' : '';
+}
 function paradaTS(p, i, R, nom, pinta, aviso, L, cerrar) {
   const ant = i ? R[i - 1] : null, e0 = p.est[0], c = p.est.map(e => e.cita || '').sort().find(Boolean) || '';
   const fi = h('input', { type: 'datetime-local', value: c, 'aria-label': 'Fecha y hora de la cita' });
   const caja = h('div', { class: 'maprow', style: 'display:none' }, fi,
-    h('button', { class: 'pri', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { const v = (fi.value || '').slice(0, 16); await agendarAPI(p.est.map(e => e.clave), v); p.est.forEach(e => e.cita = v); aviso.textContent = v ? 'Cita guardada: ' + citaFmt(v) : 'Cita quitada.'; pinta(); } catch (x) { aviso.textContent = x.message; b.disabled = false; } } }, 'Guardar cita'),
+    h('button', { class: 'pri', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { const v = (fi.value || '').slice(0, 16), ch = choqueCita(v, p.est.map(e => e.clave), L, nom); if (ch) { aviso.className = 'nota mal'; aviso.textContent = ch; b.disabled = false; return; } aviso.className = 'nota'; await agendarAPI(p.est.map(e => e.clave), v); p.est.forEach(e => e.cita = v); aviso.textContent = v ? 'Cita guardada: ' + citaFmt(v) : 'Cita quitada.'; pinta(); } catch (x) { aviso.textContent = x.message; b.disabled = false; } } }, 'Guardar cita'),
     c ? h('button', { class: 'lnk2', onclick: async () => { try { await agendarAPI(p.est.map(e => e.clave), ''); p.est.forEach(e => e.cita = ''); aviso.textContent = 'Cita quitada.'; pinta(); } catch (x) { aviso.textContent = x.message; } } }, 'Quitar cita') : null);
   return h('div', { class: 'mapst' },
     h('div', { class: 'mapn' }, String(i + 1)),
