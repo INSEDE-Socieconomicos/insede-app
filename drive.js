@@ -307,7 +307,7 @@ window.autoEnviar = async (recs) => {
 function terminadoCard() {
   if (!AE.hecho) return null;
   const n = AE.hecho.claves.length;
-  return h('div', { class: 'card', role: 'status', style: 'background:#e6f6ec;border:1px solid #9fd9b4' },
+  return h('div', { class: 'card okbox', role: 'status' },
     h('b', { class: 'ok' }, n > 1 ? '✓ Los ' + n + ' estudios (' + AE.hecho.claves.join(', ') + ') se terminaron y se enviaron a la oficina.' : '✓ El estudio ' + AE.hecho.claves[0] + ' se terminó y se envió a la oficina.'),
     h('p', { class: 'nota', style: 'margin:6px 0 0' }, (n > 1 ? 'Se quitaron' : 'Se quitó') + ' de tus estudios asignados. Elige abajo el siguiente estudio que vas a realizar.'),
     h('button', { class: 'lnk2', onclick: () => { AE.hecho = null; render(); } }, 'Entendido'));
@@ -567,7 +567,7 @@ function paradaTS(p, i, R, nom, pinta, aviso, L, cerrar) {
       ...p.est.map(e => h('b', {}, e.clave + ' · ' + nom(e))),
       h('small', {}, [...new Set(p.est.map(e => e.colegio))].join(' · ')),
       h('small', {}, [domE(e0), e0.fracc, e0.colonia, e0.municipio].filter(Boolean).join(', ') + (ant ? ' · ' + kmEntre(ant, p).toFixed(1) + ' km de la anterior' : '')),
-      !e0.municipio && !e0.cp && e0.ubicacion !== 'Manual' ? h('small', { style: 'color:#b26a00;font-weight:600' }, '⚠ Domicilio incompleto (sin colonia, C.P. ni municipio): Google Maps puede no encontrarlo. Pide a la oficina que lo complete.') : null,
+      !e0.municipio && !e0.cp && e0.ubicacion !== 'Manual' ? h('small', { style: 'color:#d08a1a;font-weight:600' }, '⚠ Domicilio incompleto (sin colonia, C.P. ni municipio): Google Maps puede no encontrarlo. Pide a la oficina que lo complete.') : null,
       c ? h('small', { style: 'color:var(--az);font-weight:700' }, '📅 ' + citaFmt(c)) : h('small', {}, 'Sin cita'),
       h('div', { class: 'maprow' },
         h('button', { class: 'sec', onclick: () => { caja.style.display = caja.style.display === 'none' ? '' : 'none'; } }, c ? 'Cambiar cita' : '📅 Agendar'),
