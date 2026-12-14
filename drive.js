@@ -193,7 +193,7 @@ async function cargarAsignado(e, todos) {
   if (S.d.clave_asignada && clavesDe(S).includes(e.clave)) { completaDeOficina(e, todos); save(); render(); return; }   // ya es el estudio abierto
   if (!S.d.clave_asignada && S.d.nombre && !confirm('Se llenarán los datos del estudio ' + e.clave + '. ¿Continuar?')) return;
   guardaBorrador();
-  { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; if (e.devuelto) S.d.devuelto = e.devuelto; if (e.fotos) S.d.fotos_req = e.fotos; completaDeOficina(e, todos); save(); go(0); return; } }   // continúa donde se quedó
+  { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; if (e.devuelto) S.d.devuelto = e.devuelto; if (e.fotos && !S.d.fotos_el) S.d.fotos_req = e.fotos; completaDeOficina(e, todos); save(); go(0); return; } }   // continúa donde se quedó
   if (e.devuelto && await recuperarDevuelto(e)) return;   // la oficina lo devolvió: se descarga lo que ya se había capturado
   if (S.d.clave_asignada) { S = nuevo(); }   // estudio nuevo: empieza en limpio
   Object.assign(S.d, { clave_asignada: true, clave_estudio: e.clave, colegio: e.colegio, colegio_sel: e.colegio, nivel: e.nivel_cursara || e.nivel || S.d.nivel, nivel_actual: e.nivel || '', grado: e.grado_cursara || S.d.grado, ciclo: e.ciclo || S.d.ciclo,
@@ -286,7 +286,7 @@ async function recuperarDevuelto(e) {
   try {
     const j = await postDrive({ accion: 'datos_ts', token, ses, clave: e.clave, colegio: e.colegio }), r = j.rec || {};
     if (S.d.clave_asignada || S.d.nombre) guardaBorrador();
-    S = { ...nuevo(), d: JSON.parse(JSON.stringify(r.d || {})), step: 0 }; S.d.fam = S.d.fam || [{}]; S.d.devuelto = e.devuelto; if (e.fotos) S.d.fotos_req = e.fotos;
+    S = { ...nuevo(), d: JSON.parse(JSON.stringify(r.d || {})), step: 0 }; S.d.fam = S.d.fam || [{}]; S.d.devuelto = e.devuelto; if (e.fotos && !S.d.fotos_el) S.d.fotos_req = e.fotos;
     const cf = r.fotos || r.clave || e.clave, ya = (await FDB.deClave(cf)).filter((f) => f.casa);
     if (!ya.length) for (const f of r.fotosCasa || []) { try { await FDB.agregar({ clave: cf, casa: true, tipo: 'Vivienda', fecha: Date.now(), blob: new Blob([b64u8(f.b64)], { type: 'image/jpeg' }) }); } catch (x) {} }
     save(); guardaBorrador(); go(0); return true;

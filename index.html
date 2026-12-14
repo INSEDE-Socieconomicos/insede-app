@@ -1441,7 +1441,10 @@ function intentar(d){if(d<=S.step){go(d);return;}const j=primerFallo(d);if(j<0){
 const PASOS=[{id:'est',t:'Estudiante',b:estStep},{id:'fam',t:'Familia',b:famStep},{id:'bie',t:'Bienes',b:bienStep},{id:'sal',t:'Enfermedades o condición en la familia',b:saludStep},{id:'cre',t:'Créditos',b:credStep},{id:'rec',t:'Recreación',b:recStep},{id:'ing',t:'Ingresos y egresos',b:ingStep},{id:'obs',t:'Evaluación de la entrevista',b:obsStep},{id:'res',t:'Resumen',b:resStep},{id:'fot',t:'Fotografías',b:fotStep}];
 /* Fotografías de la vivienda: solo si el colegio las pide (se configura en Oficina › Colegios) */
 const sinFotos=()=>S.d.fotos_req==='No';
-function fotStep(){const n=S.d._fotosCasa||0;if(sinFotos())return[h('div',{class:'card'},h('h3',{},'Fotografías de la vivienda'),h('p',{},'El colegio '+(S.d.colegio||'')+' no pide fotografías de la vivienda en sus estudios. No tienes que tomarlas.')),h('button',{class:'pri',style:'margin-top:8px',onclick:()=>go(PASOS.findIndex(x=>x.id==='res'))},'Volver al Resumen para guardar el estudio')];return[window.fotosCasaCard?fotosCasaCard():null,h('button',{class:'pri',style:'margin-top:8px',onclick:()=>go(PASOS.findIndex(x=>x.id==='res'))},'Volver al Resumen para guardar el estudio')];}
+function fotStep(){if(!S.d.fotos_req)S.d.fotos_req='Sí';const vol=h('button',{class:'pri',style:'margin-top:8px',onclick:()=>go(PASOS.findIndex(x=>x.id==='res'))},'Volver al Resumen para guardar el estudio');
+ const pide=h('div',{class:'card'},h('h3',{},'Fotografías de la vivienda'),cp(S.d,'fotos_req','¿El colegio requiere fotografías?','select',['Sí','No'],()=>{S.d.fotos_el=1;save();render();}),
+  h('p',{class:'nota'},S.d.fotos_req==='No'?'El estudio se puede enviar sin fotografías de la vivienda.':'Se necesitan al menos 3 fotografías de la vivienda para enviar el estudio.'));
+ if(sinFotos())return[pide,vol];return[pide,window.fotosCasaCard?fotosCasaCard():null,vol];}
 function recalc(){updTot();pintaDocs();for(const p in G){const s=$('#sub_'+p);if(s)s.textContent=mx(suma(p));}
  const t=$('#tot');if(PASOS[S.step].id!=='ing'){t.hidden=true;return;}
  const im=suma('im'),gm=suma('gm'),ia=suma('ia'),ga=suma('ga'),bm=im-gm,ba=ia-ga,
