@@ -190,10 +190,10 @@ function quitaBorradores(cl) { const B = borradores(); cl.forEach(c => delete B[
 async function cargarAsignado(e, todos) {
   if (window.AE) AE.hecho = null;
   ASG.ver = false;
-  if (S.d.clave_asignada && clavesDe(S).includes(e.clave)) { render(); return; }   // ya es el estudio abierto
+  if (S.d.clave_asignada && clavesDe(S).includes(e.clave)) { completaDeOficina(e, todos); save(); render(); return; }   // ya es el estudio abierto
   if (!S.d.clave_asignada && S.d.nombre && !confirm('Se llenarán los datos del estudio ' + e.clave + '. ¿Continuar?')) return;
   guardaBorrador();
-  { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; if (e.devuelto) S.d.devuelto = e.devuelto; if (e.fotos) S.d.fotos_req = e.fotos; save(); go(0); return; } }   // continúa donde se quedó
+  { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; if (e.devuelto) S.d.devuelto = e.devuelto; if (e.fotos) S.d.fotos_req = e.fotos; completaDeOficina(e, todos); save(); go(0); return; } }   // continúa donde se quedó
   if (e.devuelto && await recuperarDevuelto(e)) return;   // la oficina lo devolvió: se descarga lo que ya se había capturado
   if (S.d.clave_asignada) { S = nuevo(); }   // estudio nuevo: empieza en limpio
   Object.assign(S.d, { clave_asignada: true, clave_estudio: e.clave, colegio: e.colegio, colegio_sel: e.colegio, nivel: e.nivel_cursara || e.nivel || S.d.nivel, nivel_actual: e.nivel || '', grado: e.grado_cursara || S.d.grado, ciclo: e.ciclo || S.d.ciclo,
@@ -214,6 +214,23 @@ async function cargarAsignado(e, todos) {
   }
   save();
   if (!autoHermano()) render();
+}
+/* Estudio ya empezado: lo que la oficina capturó o agregó después (CURP, domicilio, datos familiares…) llena SOLO los campos que
+   la TS dejó vacíos. Nunca cambia ni borra lo que ella ya escribió. */
+function completaDeOficina(e, todos) {
+  const d = S.d, vacio = (v) => v === undefined || v === null || String(v).trim() === '';
+  const pon = (k, v) => { if (vacio(d[k]) && !vacio(v)) d[k] = v; };
+  const tel = String(e.telefono || '').replace(/\D/g, '').slice(-10);
+  pon('domicilio', e.domicilio); pon('num_ext', e.num_ext); pon('num_int', e.num_int); pon('fracc', e.fracc);
+  pon('colonia', e.colonia); pon('cp', String(e.cp || '')); pon('municipio', e.municipio); pon('telefono', tel); pon('correo', e.correo);
+  if (vacio(d.cruce) && vacio(d.cruce1) && vacio(d.cruce2) && !vacio(e.cruce)) { d.cruce = e.cruce; delete d.cruce1; delete d.cruce2; }
+  pon('padres_juntos', e.padres_juntos); pon('ambos_trabajan', e.ambos_trabajan);
+  pon('p_nombre', e.p_nombre ? nomP(e.p_nombre) : ''); pon('p_tel', String(e.p_tel || '')); pon('m_nombre', e.m_nombre ? nomP(e.m_nombre) : ''); pon('m_tel', String(e.m_tel || ''));
+  // CURP de cada alumno (en el estudio familiar, cada hermano tiene la suya)
+  const lista = [e, ...(todos || []).filter(x => x !== e && e.familia && x.familia === e.familia)];
+  if (Array.isArray(d.alumnos) && d.alumnos.length) {
+    d.alumnos.forEach((a, i) => { const x = lista.find(y => y.clave === a.clave_estudio); if (x && vacio(a.curp) && !vacio(x.curp)) { a.curp = x.curp; if ((d.ai || 0) === i) pon('curp', x.curp); } });
+  } else pon('curp', e.curp);
 }
 /* Fecha límite de entrega de la TS (5 días antes del colegio) y días que le quedan */
 const MESES_TS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
