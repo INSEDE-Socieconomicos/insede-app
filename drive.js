@@ -119,7 +119,7 @@ async function enviarDrive(rec, avisar) {
   if (!token) throw new Error('Captura el código de acceso de Drive.');
   if (!navigator.onLine) throw new Error('Sin conexión a internet. Intenta cuando tengas señal.');
   const m = modelo(rec.d, rec.fecha), nom = (rec.nombre || '').trim();
-  m.fotosCasa = await fotosCasaPDF(rec.fotos || rec.clave);   // fotos de la vivienda de ese estudio (aunque ya se esté capturando otro)
+  m.fotosCasa = rec.d.fotos_req === 'No' ? [] : await fotosCasaPDF(rec.fotos || rec.clave);   // el colegio puede no pedir fotografías   // fotos de la vivienda de ese estudio (aunque ya se esté capturando otro)
   const base = { token, colegio: rec.d.colegio || 'Sin colegio', clave: rec.clave, nombre: nom, fecha_aplicacion: rec.d.fecha_aplicacion || '', ts: rec.ts || rec.d.clave_ts || '' };
   const archivos = [
     { archivo: 'Estudio_' + rec.clave + '.pdf', mime: 'application/pdf', blob: await pdf(m) },
@@ -187,16 +187,18 @@ const borradores = () => { try { return JSON.parse(localStorage.getItem(LSB) || 
 const clavesDe = (st) => st && st.d ? [st.d.clave_estudio, ...((st.d.alumnos || []).map(a => a.clave_estudio))].filter(Boolean) : [];
 function guardaBorrador() { if (!S.d.clave_asignada || !S.d.clave_estudio) return; const B = borradores(); clavesDe(S).forEach(c => B[c] = S); try { localStorage.setItem(LSB, JSON.stringify(B)); } catch (x) {} }
 function quitaBorradores(cl) { const B = borradores(); cl.forEach(c => delete B[c]); try { localStorage.setItem(LSB, JSON.stringify(B)); } catch (x) {} }
-function cargarAsignado(e, todos) {
+async function cargarAsignado(e, todos) {
   if (window.AE) AE.hecho = null;
   ASG.ver = false;
   if (S.d.clave_asignada && clavesDe(S).includes(e.clave)) { render(); return; }   // ya es el estudio abierto
   if (!S.d.clave_asignada && S.d.nombre && !confirm('Se llenarán los datos del estudio ' + e.clave + '. ¿Continuar?')) return;
   guardaBorrador();
-  { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; save(); go(0); return; } }   // continúa donde se quedó
+  { const B = borradores(); if (B[e.clave]) { S = B[e.clave]; if (e.devuelto) S.d.devuelto = e.devuelto; if (e.fotos) S.d.fotos_req = e.fotos; save(); go(0); return; } }   // continúa donde se quedó
+  if (e.devuelto && await recuperarDevuelto(e)) return;   // la oficina lo devolvió: se descarga lo que ya se había capturado
   if (S.d.clave_asignada) { S = nuevo(); }   // estudio nuevo: empieza en limpio
   Object.assign(S.d, { clave_asignada: true, clave_estudio: e.clave, colegio: e.colegio, colegio_sel: e.colegio, nivel: e.nivel_cursara || e.nivel || S.d.nivel, nivel_actual: e.nivel || '', grado: e.grado_cursara || S.d.grado, ciclo: e.ciclo || S.d.ciclo,
-    nombre: nomP([e.alumno, e.apellidos].join(' ').replace(/\s+/g, ' ').trim()), domicilio: e.domicilio || S.d.domicilio, num_ext: e.num_ext || S.d.num_ext || '', num_int: e.num_int || S.d.num_int || '', fracc: e.fracc || S.d.fracc || '', cruce: e.cruce || S.d.cruce || '', cruce1: undefined, cruce2: undefined, colonia: e.colonia || S.d.colonia || '', cp: String(e.cp || S.d.cp || ''), municipio: e.municipio || S.d.municipio || '', telefono: String(e.telefono || '').replace(/\D/g, '').slice(-10) || S.d.telefono });
+    nombre: nomP([e.alumno, e.apellidos].join(' ').replace(/\s+/g, ' ').trim()), domicilio: e.domicilio || S.d.domicilio, num_ext: e.num_ext || S.d.num_ext || '', num_int: e.num_int || S.d.num_int || '', fracc: e.fracc || S.d.fracc || '', cruce: e.cruce || S.d.cruce || '', fotos_req: e.fotos || 'Sí', correo: e.correo || S.d.correo || '', padres_juntos: e.padres_juntos || S.d.padres_juntos || '', ambos_trabajan: e.ambos_trabajan || S.d.ambos_trabajan || '',
+    p_nombre: e.p_nombre ? nomP(e.p_nombre) : S.d.p_nombre, p_tel: String(e.p_tel || S.d.p_tel || ''), m_nombre: e.m_nombre ? nomP(e.m_nombre) : S.d.m_nombre, m_tel: String(e.m_tel || S.d.m_tel || ''), cruce1: undefined, cruce2: undefined, colonia: e.colonia || S.d.colonia || '', cp: String(e.cp || S.d.cp || ''), municipio: e.municipio || S.d.municipio || '', telefono: String(e.telefono || '').replace(/\D/g, '').slice(-10) || S.d.telefono });
   delete S.d.manual;
   if (/^Nueva$/i.test(e.beca)) S.d.beca = 'Nueva'; else if (/^Refrendo en un \d+%$/.test(e.beca || '')) S.d.beca = e.beca;   // refrendo con su % de beca actual
   S.d.familia = e.familia || ''; S.d.hermanos_claves = e.hermanos || '';
@@ -230,15 +232,16 @@ function asignadosCard() {
     const grupos = [], vistos = new Set();
     L.forEach(e => { if (vistos.has(e)) return; const g = e.familia ? L.filter(x => x.familia === e.familia) : [e]; g.forEach(x => vistos.add(x)); grupos.push(g); });
     if (!grupos.length) return h('p', { class: 'nota' }, 'No tienes estudios pendientes asignados.');
-    grupos.sort((a, b) => String(a[0].fecha_limite_ts || '9').localeCompare(String(b[0].fecha_limite_ts || '9')));
+    grupos.sort((a, b) => (b[0].devuelto ? 1 : 0) - (a[0].devuelto ? 1 : 0) || String(a[0].fecha_limite_ts || '9').localeCompare(String(b[0].fecha_limite_ts || '9')));   // los devueltos por la oficina van primero
+    const devT = (e) => e.devuelto ? h('small', { class: 'devt' }, '↩ Devuelto por la oficina para corregir: ' + String(e.devuelto).replace(/^[^·]*·\s*/, '')) : null;
     const urg = grupos.filter(g => { const d = diasA(g[0].fecha_limite_ts); return d !== null && d <= 5; });
     return h('div', { class: 'asg' }, urg.length ? h('div', { role: 'alert', style: 'background:#fff4e0;border:1px solid #f1c27d;color:#7a4300;border-radius:12px;padding:10px 12px;margin:6px 0;font-weight:600' },
         '⏰ ' + (urg.length > 1 ? 'Tienes ' + urg.length + ' estudios con entrega en 5 días o menos.' : 'Te quedan ' + Math.max(0, diasA(urg[0][0].fecha_limite_ts)) + ' días para entregar ' + urg[0][0].clave + '.')) : null,
       h('button', { class: 'sec add', style: 'margin:6px 0', onclick: () => mapaTS(L) }, '🗺 Mapa, agenda y ruta de mis visitas'),
       h('p', { class: 'nota' }, '2. Elige el estudio que vas a realizar (' + grupos.length + '). El colegio se llena solo:'),
       grupos.map(g => h('button', { class: 'asgb', onclick: () => cargarAsignado(g[0], L) },
-        g.length > 1 ? [h('b', {}, 'Estudio familiar · ' + g.length + ' hermanos'), h('small', { class: 'asgc' }, g[0].colegio), ...g.map(x => h('small', {}, x.clave + ' · ' + nom(x) + ' · ' + (x.nivel || '') + becaTxt(x.beca))), limTxt(g[0].fecha_limite_ts), citaTxt(g[0].cita)]
-                     : [h('b', {}, g[0].clave + ' · ' + nom(g[0])), h('small', { class: 'asgc' }, g[0].colegio), h('small', {}, [g[0].nivel, g[0].nivel_cursara ? 'cursará ' + [g[0].nivel_cursara, g[0].grado_cursara].filter(Boolean).join(' ') : ''].filter(Boolean).join(' · ') + becaTxt(g[0].beca)), limTxt(g[0].fecha_limite_ts)])));
+        g.length > 1 ? [h('b', {}, 'Estudio familiar · ' + g.length + ' hermanos'), h('small', { class: 'asgc' }, g[0].colegio), ...g.map(x => h('small', {}, x.clave + ' · ' + nom(x) + ' · ' + (x.nivel || '') + becaTxt(x.beca))), limTxt(g[0].fecha_limite_ts), citaTxt(g[0].cita), devT(g[0])]
+                     : [h('b', {}, g[0].clave + ' · ' + nom(g[0])), h('small', { class: 'asgc' }, g[0].colegio), h('small', {}, [g[0].nivel, g[0].nivel_cursara ? 'cursará ' + [g[0].nivel_cursara, g[0].grado_cursara].filter(Boolean).join(' ') : ''].filter(Boolean).join(' · ') + becaTxt(g[0].beca)), limTxt(g[0].fecha_limite_ts), devT(g[0])])));
   };
   if (ASG.lista && ASG.ts === ts) { box.append(lista(ASG.lista), h('button', { class: 'lnk2', onclick: () => { ASG.lista = null; render(); } }, '↻ Volver a consultar')); return box; }
   const btn = h('button', { class: 'sec add', style: 'margin:4px 0 0', onclick: async () => {
@@ -257,6 +260,23 @@ function asignadosCard() {
   } }, '2. Cargar mis estudios asignados');
   box.append(btn, est);
   return box;
+}
+
+/* Estudio devuelto por la oficina: se descarga de Drive todo lo capturado (con las fotos de la vivienda) para corregirlo y volver a enviarlo */
+async function recuperarDevuelto(e) {
+  const token = localStorage.getItem(LST) || '', ses = (sesionTS() || {}).ses;
+  if (!navigator.onLine) { alert('Necesitas internet para descargar el estudio ' + e.clave + ' que te devolvió la oficina.'); return true; }
+  try {
+    const j = await postDrive({ accion: 'datos_ts', token, ses, clave: e.clave, colegio: e.colegio }), r = j.rec || {};
+    if (S.d.clave_asignada || S.d.nombre) guardaBorrador();
+    S = { ...nuevo(), d: JSON.parse(JSON.stringify(r.d || {})), step: 0 }; S.d.fam = S.d.fam || [{}]; S.d.devuelto = e.devuelto; if (e.fotos) S.d.fotos_req = e.fotos;
+    const cf = r.fotos || r.clave || e.clave, ya = (await FDB.deClave(cf)).filter((f) => f.casa);
+    if (!ya.length) for (const f of r.fotosCasa || []) { try { await FDB.agregar({ clave: cf, casa: true, tipo: 'Vivienda', fecha: Date.now(), blob: new Blob([b64u8(f.b64)], { type: 'image/jpeg' }) }); } catch (x) {} }
+    save(); guardaBorrador(); go(0); return true;
+  } catch (err) {
+    if (/sesion/.test(err.message)) { cerrarSesion('Tu sesión ya no es válida. Vuelve a entrar con tu clave y contraseña.'); return true; }
+    alert('No se pudo descargar el estudio devuelto (' + (err.message || 'error') + '). Se abrirá en blanco con los datos de la oficina.'); return false;
+  }
 }
 
 /* Hermanos en el mismo colegio: si ya se guardó en este dispositivo el estudio de un hermano, copia la información general de la familia */
@@ -384,14 +404,14 @@ window.addEventListener('load', () => { if (!OFI && !sesionTS()) pantallaLogin()
 function datosArchivo(rec, m) {
   const fc = ((m && m.fotosCasa) || []).map(f => ({ tipo: f.tipo, w: f.w, h: f.h, b64: u8b64(f.bytes) }));
   return { archivo: 'Datos_' + rec.clave + '.json', mime: 'application/json', sub: 'Datos del sistema',
-    blob: new Blob([JSON.stringify({ clave: rec.clave, nombre: rec.nombre || '', ts: rec.ts || '', fecha: rec.fecha, familia: rec.familia || '', fotos: rec.fotos || '', fotosCasa: fc, d: rec.d })], { type: 'application/json' }) };
+    blob: new Blob([JSON.stringify({ clave: rec.clave, nombre: rec.nombre || '', ts: rec.ts || '', fecha: rec.fecha, familia: rec.familia || '', fotos: rec.fotos || '', fotosCasa: fc, d: Object.assign({}, rec.d, { devuelto: undefined }) })], { type: 'application/json' }) };
 }
 let OFIC = null;
 if (/[?&]oficina=1\b/.test(location.search)) {
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data || e.data.tipo !== 'editar' || !e.data.rec) return;
     const r = e.data.rec;
-    OFIC = { clave: r.clave, nombre: r.nombre || '', ts: r.ts || '', token: e.data.token || '', colegio: (r.d || {}).colegio || '', familia: r.familia || '', fotos: r.fotos || '', fotosCasa: r.fotosCasa || [] };
+    OFIC = { clave: r.clave, nombre: r.nombre || '', ts: r.ts || '', token: e.data.token || '', usuario: e.data.usuario || '', colegio: (r.d || {}).colegio || '', familia: r.familia || '', fotos: r.fotos || '', fotosCasa: r.fotosCasa || [] };
     S = { ...nuevo(), d: JSON.parse(JSON.stringify(r.d || {})), step: 0 }; S.d.fam = S.d.fam || [{}]; save(); ofiBarra(); render();
   });
   window.addEventListener('load', () => { try { parent.postMessage({ tipo: 'oficina_lista' }, location.origin); } catch (x) {} });
@@ -415,7 +435,7 @@ async function ofiGuardar(avisar) {
     const revision = { difiere: !!va.difiere, dictamen_ts: (va.ts || {}).dictamen || '', dictamen_analisis: va.dictamen || '', situacion_ts: rec.d.o_se || '', razon: va.razon || '' };
     const A = [{ archivo: 'Estudio_' + rec.clave + '.pdf', mime: 'application/pdf', blob: await pdf(m) },
       { archivo: 'Estudio_' + rec.clave + '.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', blob: xlsx(m) }, datosArchivo(rec, m)];
-    const base = { accion: 'subir_oficina', token: OFIC.token, colegio: OFIC.colegio || 'Sin colegio', clave: rec.clave, nombre: rec.nombre };
+    const base = { accion: 'subir_oficina', token: OFIC.token, usuario: OFIC.usuario, colegio: OFIC.colegio || 'Sin colegio', clave: rec.clave, nombre: rec.nombre };
     for (let i = 0; i < A.length; i++) { av('Guardando ' + (i + 1) + ' de ' + A.length + '…'); await postDrive({ ...base, archivo: A[i].archivo, mime: A[i].mime, sub: A[i].sub || '', b64: await b64d(A[i].blob), ...(i === 0 ? { revision } : {}) }); }
     av('Cambios guardados ✓ El reporte en Drive ya está actualizado.', 'pen');
     { const c = document.querySelector('#ofibar .c'); if (c) c.textContent = 'Cerrar'; }
