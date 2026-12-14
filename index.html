@@ -128,6 +128,12 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 .secblk.oculto{display:none}
 .ingtab .secn.falta{color:var(--bad,#c93b3b)}
 .ingtab.on .secn.falta{color:#fff}
+
+/* Dato pendiente: se marca en el momento, sin bloquear */
+.campo.pend>label,.mon.pend>label{color:var(--bad,#c93b3b)}
+.campo.pend>label::after,.mon.pend>label::after{content:' · Falta';font-size:11px;font-weight:700;letter-spacing:.2px}
+.campo.pend input:not([type=checkbox]),.campo.pend select,.campo.pend textarea,.mon.pend .pre input{border-color:var(--bad,#c93b3b);border-style:dashed}
+.campo.pend:has(input[type=checkbox]){box-shadow:inset 3px 0 0 var(--bad,#c93b3b);padding-left:8px}
 </style></head><body>
 <header><div class="top"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="447.42 53.80 399.38 354.71" aria-hidden="true">
 
@@ -1496,7 +1502,10 @@ function dispMig(d){if(d&&!d.o_antes&&d.cita_disp){const v=DISP2ACT[String(d.cit
 function frescoMig(d){if(!d||!('gm_fresco_sem' in d))return;const v=d.gm_fresco_sem;if(v!==''&&v!=null)d.gm_fresco=v;else if(!d.gm_fresco)d.gm_fresco='';delete d.gm_fresco_sem;}
 function render(){dispMig(S.d);if(S.pv!==2){if(S.step>=2)S.step--;S.pv=2;save();}if(S.d&&'gm_fresco_sem' in S.d){frescoMig(S.d);save();}cruceSync(S.d);becaSync(S.d);{const se=window.sesionTS&&sesionTS();if(se&&S.d.clave_ts!==se.ts)S.d.clave_ts=se.ts;}autoIE();const P=PASOS[S.step],m=$('#m');m.replaceChildren(h('h2',{},P.t),...P.b().filter(x=>x!=null&&x!==false),...(P.id==='res'||P.id==='fot'?[]:[limpiarUI(S.step)]));pintaDocs();
  const c=$('#chips');c.replaceChildren(...PASOS.map((p,i)=>h('button',{class:i===S.step?'on':'',onclick:()=>intentar(i)},(i+1)+' '+p.t)));c.scrollLeft=c.children[S.step].offsetLeft-20;
- $('#pb').style.width=((S.step+1)/PASOS.length*100)+'%';$('#pv').disabled=S.step===0;$('#nx').hidden=S.step===PASOS.length-1;recalc();if(verErr)marcar(false);}
+ $('#pb').style.width=((S.step+1)/PASOS.length*100)+'%';$('#pv').disabled=S.step===0;$('#nx').hidden=S.step===PASOS.length-1;recalc();if(verErr)marcar(false);
+ if(!m._pl){m._pl=1;let t;['input','change'].forEach(ev=>m.addEventListener(ev,()=>{clearTimeout(t);t=setTimeout(pendientes,300);}));}requestAnimationFrame(pendientes);}
+// Resalta en el momento cada dato que falta (además del conteo «Faltan N» de los botones)
+function pendientes(){const m=$('#m');if(!m||['res','fot'].includes(PASOS[S.step].id))return;m.querySelectorAll('.pend').forEach(e=>e.classList.remove('pend'));faltantes(m,true).forEach(x=>{if(!x.c.classList.contains('bad'))x.c.classList.add('pend');});if(document.querySelector('#m .secblk'))secCuenta();}
 function go(i){verErr=false;window.verTodo=false;S.step=Math.max(0,Math.min(PASOS.length-1,i));save();render();window.scrollTo(0,0);}
 $('#pv').onclick=()=>go(S.step-1);$('#nx').onclick=()=>intentar(S.step+1);
 render();
