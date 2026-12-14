@@ -115,6 +115,19 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
  .mon>.docchk{font-size:10.5px}
  .mon>.ayuda{font-size:11.5px}
 }
+
+/* Secciones dentro de Ingresos y egresos */
+.ingtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px;position:sticky;top:var(--hdh,98px);z-index:3;background:var(--bg);padding:6px 0}
+.ingtab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card,#fff);color:var(--tx);font-size:12.5px;line-height:1.15;cursor:pointer;min-height:52px}
+.ingtab b{font-size:11.5px;color:var(--mut);font-weight:700}
+.ingtab.on{background:var(--az);border-color:var(--az);color:#fff}
+.ingtab.on b{color:#fff}
+.ingblk.oculto{display:none}
+@media (min-width:1000px){.ingtab{font-size:14px;flex-direction:row;justify-content:space-between;padding:10px 14px}.ingtab b{font-size:13px}}
+
+.secblk.oculto{display:none}
+.ingtab .secn.falta{color:var(--bad,#c93b3b)}
+.ingtab.on .secn.falta{color:#fff}
 </style></head><body>
 <header><div class="top"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="447.42 53.80 399.38 354.71" aria-hidden="true">
 
@@ -138,14 +151,14 @@ const BGR=['N/A','Preescolar','Primaria','Secundaria','Bachillerato','Carrera t�
 const L=(s)=>s.split(';').map(x=>x.split('|'));
 const ING_M=L('padre|Ingreso del padre;madre|Ingreso de la madre;variables|Ingresos variables al mes, promedio;vales|Vales de despensa;bonos|Premios o bonos;pension|Pensión o ayuda económica del padre;rentas|Rentas;ayuda|Ayuda de familiares;otros|Otro(s)');
 const ING_A=L('aguinaldo|Aguinaldo;fondo|Fondo de ahorro;utilidades|Reparto de utilidades;decl|Declaración anual (devolución de impuestos);otro|Otro(s)');
-const GAS_M=L('col_sol|Colegiatura del solicitante;col_her|Colegiatura de hermanos;col_pad|Colegiatura del padre o la madre;extra|Actividades extraescolares;diario|Gasto diario escolar;hip_hab|Hipoteca de la vivienda que habitan;hip_no|Hipoteca de la vivienda que no habitan;renta|Renta;mant|Cuotas de mantenimiento;luz|Luz;agua|Agua;gas|Gas;dom|Servicio doméstico;fresco|Alimentos frescos y perecederos (gasto mensual);alim|Despensa y supermercado (gasto mensual);tel|Teléfono fijo, cable e internet;cel|Celulares;strm|Streaming;diver|Diversiones y descanso;auto|Crédito automotriz;gaso|Gasolina y transporte;med|Atención médica;psi|Atención psicológica;seg|Seguros;imss|IMSS;tarj|Tarjeta de crédito;prest|Préstamos;aho|Ahorro;caja|Fondo o caja de ahorro;ropa|Ropa y calzado;apoyo|Apoyo a familiares;palim|Pensión alimenticia;imp|Impuestos;ded|Deducciones nominales');
-const GAS_A=L('insc|Inscripciones y cuotas;util|Útiles y uniformes;pred|Predial y agua;mto|Mantenimiento de casa o auto;sauto|Seguro de auto;ref|Refrendo de auto;sgmm|SGMM (seguro de gastos médicos mayores);rop|Ropa;reg_nav|Regalos navideños;reg_cum|Regalos de cumpleaños;vac|Vacaciones');
+const GAS_M=L('col_sol|Colegiatura del solicitante;col_her|Colegiatura de hermanos;col_pad|Colegiatura del padre o la madre;extra|Actividades extraescolares;diario|Gasto diario escolar;hip_hab|Pago de hipoteca de la casa que habitan;hip_no|Pago de hipoteca de la casa que no habitan;renta|Renta;agua|Agua;luz|Luz;gas|Gas;tel|Telefonía, cable e internet;strm|Streaming;cel|Celulares;fresco|Alimentos frescos y perecederos (gasto mensual);alim|Despensa y supermercado (gasto mensual);mant|Cuotas de mantenimiento;dom|Servicio doméstico;gaso|Gasolina o transporte;auto|Crédito automotriz;sauto|Seguro de automóvil;imss|IMSS;imp|Impuestos;caja|Fondo o caja de ahorro;ded|Deducciones nominales;tarj|Tarjetas de crédito;prest|Préstamos;med|Atención médica;psi|Atención psicológica;diver|Diversión y descanso;apoyo|Apoyo a familiares;palim|Pensión alimenticia;ropa|Ropa y calzado;sgmm|SGMM (seguro de gastos médicos mayores);svida|Seguro de vida;seg|Otros seguros;aho|Ahorro');
+const GAS_A=L('insc|Inscripciones y cuotas;util|Útiles y uniformes;pred|Predial y agua;mto|Mantenimiento de casa o auto;sauto|Seguro de auto;ref|Refrendo de auto;sgmm|SGMM (seguro de gastos médicos mayores);svida|Seguro de vida;rop|Ropa;reg_nav|Regalos navideños;reg_cum|Regalos de cumpleaños;vac|Vacaciones');
 // Rubros (encabezados) dentro de Ingresos y egresos
-const GH={gm:{col_sol:'Educación',hip_hab:'Vivienda',luz:'Servicios de la casa',fresco:'Alimentación',tel:'Telefonía, internet y entretenimiento',auto:'Transporte',med:'Salud y seguros',tarj:'Créditos y deudas',aho:'Ahorro',ropa:'Personales y familia',imp:'Impuestos y deducciones'},ga:{insc:'Educación',pred:'Casa y auto',sgmm:'Salud',rop:'Personales y familia'}};
+const GH={gm:{col_sol:'Educación',hip_hab:'Casa',gaso:'Automóvil',imss:'Nómina',tarj:'Deudas',med:'Extra'},ga:{insc:'Educación',pred:'Casa y auto',sgmm:'Salud y seguros',rop:'Personales y familia'}};
 const OTR={gm:1,ga:1},sumOt=(d,p)=>OTR[p]?(d[p+'_otros']||[]).reduce((t,r)=>t+nD(r,'m'),0):0;
 const G={im:ING_M,ia:ING_A,gm:GAS_M,ga:GAS_A};
 /* Rubros en los que la TS marca si la familia mostró y entregó el comprobante */
-const DOC_ING={im:['padre','madre','variables'],ia:['aguinaldo','fondo','utilidades'],gm:['col_sol','col_her','col_pad','hip_hab','hip_no','renta','luz','agua','tel','auto','seg','imss','imp','prest'],ga:['insc','pred','sauto','ref','sgmm']},docDe=(p,k)=>(DOC_ING[p]||[]).includes(k);
+const DOC_ING={im:['padre','madre','variables'],ia:['aguinaldo','fondo','utilidades'],gm:['col_sol','col_her','col_pad','hip_hab','hip_no','renta','luz','agua','tel','auto','sauto','seg','sgmm','svida','imss','imp','prest'],ga:['insc','pred','sauto','ref','sgmm','svida']},docDe=(p,k)=>(DOC_ING[p]||[]).includes(k);
 const docTxt=(d,p,k)=>docDe(p,k)&&nD(d,p+'_'+k)?(d[p+'_'+k+'_doc']==='Sí'?'comprobante entregado':'sin comprobante'):'';
 /* Balance de comprobantes para que la TS lo revise antes de guardar (lo mismo que sale en la hoja 1 del reporte) */
 function docsDe(d){const req=[],ent=[];Object.keys(DOC_ING).forEach(p=>DOC_ING[p].forEach(k=>{if(nD(d,p+'_'+k)>0){const x=G[p].find(y=>y[0]===k),l=p==='im'&&k==='variables'?varLbl(d):x?x[1]:k;req.push([l,p+'_'+k]);if(d[p+'_'+k+'_doc']==='Sí')ent.push(l);}}));return{req,ent};}
@@ -153,7 +166,7 @@ function docsCard(){return h('div',{class:'card docbal',id:'docbal_'+Math.random
 function pintaDocs(){document.querySelectorAll('.docbal').forEach(c=>{const {req,ent}=docsDe(S.d),n=req.length,e=ent.length;
  c.style.borderLeft='4px solid '+(!n?'var(--ln)':e===n?'var(--ok,#1b8a4b)':e/n>=0.5?'#b26a00':'var(--bad,#c93b3b)');
  c.replaceChildren(h('div',{class:'docbal-h'},h('b',{},'Comprobantes entregados'),h('span',{class:'docbal-n'},n?e+' de '+n+' ('+Math.round(e/n*100)+'%)':'—')),
-  n?h('div',{class:'docbal-l'},...req.map(([l,k])=>{const ok=ent.includes(l);return h('button',{type:'button',class:'docbal-i'+(ok?' ok':''),title:ok?'Entregado':'Falta: toca para ir al rubro',onclick:()=>{const i=document.getElementById(k+'_doc');if(i){let d=i.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}i.scrollIntoView({block:'center'});i.focus();}else go(PASOS.findIndex(x=>x.id==='ing'));}},h('i',{}),l);})):h('p',{class:'nota'},'Aún no hay ingresos ni egresos que requieran comprobante.'),
+  n?h('div',{class:'docbal-l'},...req.map(([l,k])=>{const ok=ent.includes(l);return h('button',{type:'button',class:'docbal-i'+(ok?' ok':''),title:ok?'Entregado':'Falta: toca para ir al rubro',onclick:()=>{const p=k.slice(0,2);if(PASOS[S.step].id!=='ing'){S.ingT=p;go(PASOS.findIndex(x=>x.id==='ing'));setTimeout(()=>ingVer(p,k+'_doc'),60);}else ingVer(p,k+'_doc');}},h('i',{}),l);})):h('p',{class:'nota'},'Aún no hay ingresos ni egresos que requieran comprobante.'),
   n&&e<n?h('p',{class:'nota',style:'margin:6px 0 0'},'Revisa con la familia los que están en rojo; si sí los entregó, marca "Entregó comprobante" en ese rubro.'):null);});}
 function docChk(p,k){const id=p+'_'+k+'_doc',c=h('input',{type:'checkbox',id});c.checked=S.d[id]==='Sí';c.addEventListener('change',()=>{S.d[id]=c.checked?'Sí':'';save();pintaDocs();});return h('label',{class:'docchk',for:id,title:'Mostró y entregó comprobante'},c,h('span',{},'Entregó comprobante'));}
 const ING_BAJO=1000,ingBajos=(d)=>[['padre','Ingreso del padre'],['madre','Ingreso de la madre'],['variables',varLbl(d)],['pension','Pensión o ayuda económica del padre']].map(([k,l])=>[l,nD(d,'im_'+k)]).filter(([,v])=>v>0&&v<ING_BAJO);
@@ -248,7 +261,7 @@ const AUTOIE=()=>{const d=S.d,n=(x,k)=>nD(x||{},k),su=(a,k,f)=>(d[a]||[]).filter
   ['gm_hip_no',d.b_otro==='Sí'&&d.b_ostatus==='Propia pagando'?n(d,'b_opago'):0,'Bienes · Otros inmuebles (pago mensual)'],
   ['im_rentas',d.b_otro==='Sí'&&d.b_orenta==='Sí'?n(d,'b_orenta_m'):0,'Bienes · Otros inmuebles (renta que recibe)'],
   ['gm_auto',veh.filter(v=>v.est==='Propio financiamiento'||v.est==='Arrendado').reduce((t,v)=>t+n(v,'pm'),0),'Bienes · Vehículos (mensualidades)'],
-  ['gm_med',(d.s_hay==='Sí'?su('enf','cs'):0)+enfA,'Enfermedades o condición en la familia y Estudiante · Costo mensual de enfermedades o condición'],
+  ['gm_med',(d.s_hay==='Sí'?su('enf','cs'):0)+enfA,'Enfermedades o condición · Costo mensual'],
   ['gm_col_sol',AL.reduce((t,a)=>t+n(a,'col_mens'),0),famModo()?'Familia · Colegiaturas de los '+AL.length+' alumnos (en el reporte de cada uno se separa la suya)':'Familia · Colegiatura mensual'],
   ['gm_col_her',HO.reduce((t,r)=>t+n(r,'col'),0),'Hermanos sin estudio (en este colegio y en otra escuela)'],
   ['gm_tarj',d.cred_hay==='Sí'?su('cred','ab'):0,'Créditos · Abonos mensuales'],
@@ -331,12 +344,12 @@ const f2=(n)=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionD
 const TG={im:'Ingresos mensuales',ia:'Ingresos extras anuales',gm:'Egresos mensuales',ga:'Egresos extras anuales'};
 
 /* ---------- Análisis de la situación económica (comentarios automáticos a partir de los datos) ---------- */
-const RUB={'Educación':['col_sol','col_her','col_pad','extra','diario'],'Vivienda y servicios':['hip_hab','hip_no','renta','agua','luz','gas','mant'],'Vehículo y transporte':['auto','gaso'],'Alimentación':['alim','fresco'],'Deudas y tarjetas':['tarj','prest'],'Salud y seguros':['med','psi','seg','imss'],'Comunicación y servicios digitales':['tel','cel','strm'],'Ahorro':['aho','caja'],'Apoyo a familiares y pensión':['apoyo','palim'],'Impuestos y deducciones':['imp','ded'],'Ropa, recreación y servicio doméstico':['ropa','diver','dom'],'Otros':[]};
+const RUB={'Educación':['col_sol','col_her','col_pad','extra','diario'],'Vivienda y servicios':['hip_hab','hip_no','renta','agua','luz','gas','mant'],'Vehículo y transporte':['auto','gaso','sauto'],'Alimentación':['alim','fresco'],'Deudas y tarjetas':['tarj','prest'],'Salud y seguros':['med','psi','seg','imss','sgmm','svida'],'Comunicación y servicios digitales':['tel','cel','strm'],'Ahorro':['aho','caja'],'Apoyo a familiares y pensión':['apoyo','palim'],'Impuestos y deducciones':['imp','ded'],'Ropa, recreación y servicio doméstico':['ropa','diver','dom'],'Otros':[]};
 const CRIT='Criterios de referencia: gastos mayores que los ingresos; margen mensual menor al 10% del ingreso; pagos de deuda mayores al 35% del ingreso; colegiaturas mayores al 25% del ingreso; vivienda (hipoteca o renta) mayor al 35% del ingreso.';
 /* ---------- Valoración integral: análisis de los datos del estudio, en lenguaje sencillo y humano, para responder si la familia
    acredita una limitación económica real. Es independiente de las conclusiones de la trabajadora social (que van en su propia sección);
    si el dictamen de los datos y el de la trabajadora social no coinciden, el estudio se marca para revisión de la oficina ---------- */
-const BASICOS={'Alimentación':['alim','fresco'],'Vivienda y servicios básicos':['hip_hab','renta','mant','luz','agua','gas'],'Educación de los hijos':['col_sol','col_her','col_pad','diario'],'Salud':['med','psi','seg','imss'],'Transporte':['gaso']};
+const BASICOS={'Alimentación':['alim','fresco'],'Vivienda y servicios básicos':['hip_hab','renta','mant','luz','agua','gas'],'Educación de los hijos':['col_sol','col_her','col_pad','diario'],'Salud':['med','psi','seg','imss','sgmm','svida'],'Transporte':['gaso','sauto']};
 const COMPROMISOS=['hip_no','auto','tarj','prest'],OBLIG=['imp','ded'];
 function valoracion(d){const $=(n)=>'$'+f2(Math.abs(Math.round(n))).replace(/\.00$/,''),g=(k)=>nD(d,'gm_'+k),sm=(ks)=>ks.reduce((t,k)=>t+g(k),0),low=(t)=>String(t||'').trim(),min=(t)=>low(t).charAt(0).toLowerCase()+low(t).slice(1);
  const im=sD(d,'im'),gm=sD(d,'gm'),ia=sD(d,'ia'),ga=sD(d,'ga'),bm=im-gm,bAn=bm*12+ia-ga;
@@ -569,6 +582,7 @@ function modelo(d,fecha){frescoMig(d);dispMig(d);capNorm(d,'p_');capNorm(d,'m_')
   if(oc==='Comerciante')r.push(['Tipo de comercio',g(p+'com')]);if(oc==='Empleado')r.push(['Nombre de la empresa',g(p+'emp')]);if(oc==='Empresario')r.push(['Empresa',g(p+'emp')]);if(oc==='Empleado')r.push(['Puesto',g(p+'pto')]);
   if(oc==='Servidor público')r.push(['Dependencia',g(p+'dep')],['Puesto',g(p+'pto')]);if(oc==='Otro')r.push(['Especifique',g(p+'otro')]);
   r.push(['Último grado de estudios',g(p+'estu')]);if(ESTU_ESP.includes(g(p+'estu')))r.push(['¿En qué son sus estudios?',g(p+'estu_esp')]);
+  if(g(p+'estudia')&&!estudiaP(d,p))r.push(['Estudia actualmente','No']);
   if(estudiaP(d,p)){r.push(['Estudia actualmente','Sí'],['Escuela donde estudia',g(p+'est_esc')],['Nivel que cursa',g(p+'est_niv')],['¿Cuenta con beca?',g(p+'est_beca')]);if(g(p+'est_beca')==='Sí')r.push(['Porcentaje de beca',pc(p+'est')]);}return r;};
  const pc=(p)=>g(p+'_pct')==='Otro'?(g(p+'_pct_o')||'Otro'):g(p+'_pct');
  const oth=[...(g('padres_juntos')?[['¿Los padres viven juntos?',g('padres_juntos')]]:[]),...(g('ambos_trabajan')?[['¿Ambos padres trabajan?',g('ambos_trabajan')]]:[]),['Fuente de ingresos',g('fuente')],['Otra fuente de ingresos',g('fuente2')==='Negocio familiar o particular'&&g('fuente2_esp')?'Negocio familiar o particular: '+g('fuente2_esp'):g('fuente2')]];
@@ -577,9 +591,7 @@ function modelo(d,fecha){frescoMig(d);dispMig(d);capNorm(d,'p_');capNorm(d,'m_')
    if(/^Refrendo/.test(g('beca'))){oth.push(['Beca (esta escuela)','Refrendo (ver Calidad de beca actual)']);continue;}}
   oth.push(['¿Cuenta con beca? ('+n+')',g('hij_'+t+'_beca')]);
   if(g('hij_'+t+'_beca')==='Sí'){const q=(t==='esc'&&v==='1')?'Solicitante':g('hij_'+t+'_quien');if(q)oth.push(['¿Quién tiene la beca?',q]);oth.push(['Porcentaje de beca',pc('hij_'+t)],['Grado de estudios de quien tiene beca',g('hij_'+t+'_gr')]);}}
- if(g('pad_est'))oth.push(['¿Alguno de los padres estudia actualmente?',PE_OLD[g('pad_est')]||g('pad_est')]);
- else oth.push(['¿El padre o la madre estudia?',g('estudia')]);
- if(!g('pad_est')&&g('estudia')==='Sí'){oth.push(['Escuela',g('est_esc')],['Nivel de estudios',g('est_niv')],['¿Cuenta con beca?',g('est_beca')]);if(g('est_beca')==='Sí')oth.push(['Porcentaje de beca',pc('est')]);}
+ if(g('est_esc')||g('est_niv')){oth.push(['¿El padre o la madre estudia?',g('estudia')]);oth.push(['Escuela',g('est_esc')],['Nivel de estudios',g('est_niv')],['¿Cuenta con beca?',g('est_beca')]);if(g('est_beca')==='Sí')oth.push(['Porcentaje de beca',pc('est')]);}
  const grupos=Object.keys(TG).map(p=>({p,t:TG[p],filas:[...G[p].map(x=>[p==='im'&&x[0]==='variables'?varLbl(d):x[1],nD(d,p+'_'+x[0]),[g(p+'_'+x[0]+'_esp'),p==='im'&&x[0]==='variables'?g('im_var_con'):'',docTxt(d,p,x[0])].filter(Boolean).join(' · ')]),...(OTR[p]?(d[p+'_otros']||[]).filter(r=>r.c||nD(r,'m')).map(r=>['Otro: '+(r.c||'sin concepto'),nD(r,'m'),'']):[])],tot:sD(d,p)}));
  const im=sD(d,'im'),gm=sD(d,'gm'),ia=sD(d,'ia'),ga=sD(d,'ga');
  const mon=(v)=>v?'$'+f2(nD({x:v},'x')):'',lst=(a)=>(a||[]).filter(r=>Object.values(r).some(Boolean));
@@ -988,7 +1000,7 @@ function contacto(k,l,tipo){const id='c_'+k,ok=tipo==='tel'?telOk:mailOk,msg=tip
  return[w,h('div',{class:'campo'},h('label',{for:'c_'+q},'¿De quién es '+(tipo==='tel'?'este número de teléfono?':'este correo electrónico?')),sel),S.d[q]==='Otro'&&campo({k:q2,l:'Especifique de quién es'})];}
 
 /* ---------- Hermano de un estudiante que ya tiene estudio: copia los datos de la familia ---------- */
-const CP_PRE=/^(p_|m_|b_|im_|ia_|gm_|ga_)/,CP_CLAVES=['tipo_familia','fam_obs','personas','dep','motivo','fuente','fuente2','fuente2_esp','estudia','pad_est','est_esc','est_niv','est_beca','est_pct','est_pct_o','hij_otra','hij_otra_beca','hij_otra_quien','hij_otra_pct','hij_otra_pct_o','hij_otra_gr','cubre','cred_hay','aho_hay','serv1','serv2'],CP_VACIO=['domicilio','num_ext','num_int','fracc','cruce','colonia','municipio','cp','telefono','telefono_de','telefono_de_o','correo','correo_de','correo_de_o','colegio','ciclo'],CP_ARR=['cred','aho','veh_l','vac'];
+const CP_PRE=/^(p_|m_|b_|im_|ia_|gm_|ga_)/,CP_CLAVES=['tipo_familia','fam_obs','personas','dep','motivo','fuente','fuente2','fuente2_esp','estudia','p_estudia','m_estudia','est_esc','est_niv','est_beca','est_pct','est_pct_o','hij_otra','hij_otra_beca','hij_otra_quien','hij_otra_pct','hij_otra_pct_o','hij_otra_gr','cubre','cred_hay','aho_hay','serv1','serv2'],CP_VACIO=['domicilio','num_ext','num_int','fracc','cruce','colonia','municipio','cp','telefono','telefono_de','telefono_de_o','correo','correo_de','correo_de_o','colegio','ciclo'],CP_ARR=['cred','aho','veh_l','vac'];
 const NUEVO_H='Ninguno (agregar como nuevo)';
 const claveDe=(e)=>String(e||'').split(' · ')[0];
 const hermanosDe=(src)=>((src&&src.d.fam)||[]).filter(f=>(f.p==='Hermano'||f.p==='Hermana')&&f.n).map(f=>f.n);
@@ -1131,7 +1143,7 @@ function herDonde(f){if(!esHer(f))return[];const al=famModo()&&alumnos().some(a=
  if(f.donde==='En otra escuela')o.push(escuF(f),h('p',{class:'nota'},'Sus actividades extraescolares se capturan en Recreación.'));
  return o;}
 function famStep(){if(S.d.p_cap===undefined)S.d.p_cap=CAP[0];if(S.d.m_cap===undefined)S.d.m_cap=CAP[0];capNorm(S.d,'p_');capNorm(S.d,'m_');syncPM();syncHO(S.d);const out=[],fm_=famModo();
- out.push(padre('p_','Datos del padre'),padre('m_','Datos de la madre'),padEstCard());
+ const SP=[padre('p_','Datos del padre')],SM=[padre('m_','Datos de la madre')],SH=out;
  out.push(colAlumnos(),...otrosHerCol());
  out.push(h('h3',{class:'sub'},'Otros integrantes de la familia'));
  if(fm_){S.d.fam=S.d.fam.filter(f=>f.p!=='Solicitante');if(!S.d.fam.length)S.d.fam.push({});const A=alumnos();out.push(h('div',{class:'card'},h('h3',{},'Alumnos de esta familia'),h('p',{class:'nota'},'Ya cuentan como integrantes de la familia. En el reporte de cada uno, él aparece como solicitante y los demás como sus hermanos. No los agregues otra vez abajo.'),A.map((a,i)=>h('div',{class:'chk'},h('span',{},(i+1)+'. '+nomAl(a,i)),h('span',{class:'nota'},[edadDe(a.fecha_nac)?edadDe(a.fecha_nac)+' años':'',a.nivel_actual||a.nivel].filter(Boolean).join(' · '))))));}
@@ -1144,19 +1156,29 @@ function famStep(){if(S.d.p_cap===undefined)S.d.p_cap=CAP[0];if(S.d.m_cap===unde
    f.p==='Solicitante'&&fi(f,'g','Grado actual que está cursando (especifique)'),
    fs(f,'oc','Ocupación',PM[f.p]?OCUP:OCUPF),...herDonde(f)));});
  if(soloVacio)S.d.fam=S.d.fam.filter(f=>f!==vis[0]);
- if(!nv)out.push(h('p',{class:'nota'},'Agrega aquí a los hermanos y a cualquier otra persona que viva con la familia. El padre y la madre se capturan arriba.'));
+ if(!nv)out.push(h('p',{class:'nota'},'Agrega aquí a los hermanos y a cualquier otra persona que viva con la familia. El padre y la madre se capturan en sus botones.'));
  out.push(h('button',{class:'sec add',onclick:()=>{S.d.fam.push({_n:1});save();render();}},'+ Agregar familiar'));
- out.push(otrosFam());
+ const SF=[otrosFam()];
 
  const I=famInfo(),opH=I.max>=I.min?rng(I.min,I.max):[],opD=rng(1,I.mi),av=[];S.d.dep=String(I.mi);
  if(S.d.personas&&!opH.includes(S.d.personas)){delete S.d.personas;av.push('Las personas que habitan ya no coinciden con los integrantes o el tipo de familia. Elige de nuevo.');}
  if(S.d.dep&&!opD.includes(S.d.dep)){delete S.d.dep;av.push('Los dependientes económicos ya no coinciden con los integrantes capturados. Elige de nuevo.');}
- if(I.max<I.min)av.push('Con el tipo de familia «'+I.tf+'» deben vivir al menos '+I.min+' personas en la vivienda. Agrega en las tarjetas de arriba a los integrantes que faltan.');
- out.push(h('div',{class:'card'},[{k:'tipo_familia',l:'Tipo de familia',t:'select',o:TIPOS,re:1},{k:'fam_obs',l:'Observaciones',t:'area'}].map(campo),
+ if(I.max<I.min)av.push('Con el tipo de familia «'+I.tf+'» deben vivir al menos '+I.min+' personas en la vivienda. Agrega en «Hijos» a los integrantes que faltan.');
+ SF.push(h('div',{class:'card'},[{k:'tipo_familia',l:'Tipo de familia',t:'select',o:TIPOS,re:1},{k:'fam_obs',l:'Observaciones',t:'area'}].map(campo),
   h('p',{class:'nota'},'Integrantes capturados: '+I.mi+' (incluye al solicitante). Habitan en la vivienda: '+(I.max>=I.min?(I.min===I.max?I.min:'de '+I.min+' a '+I.max):'—')+'. Dependientes económicos: '+I.mi+'.'),
   av.map(t=>h('p',{class:'nota mal',role:'alert'},t)),
-  campo({k:'personas',l:'Personas que habitan en la vivienda',t:'select',o:opH}),campoFijo('Dependientes económicos',S.d.dep,'Se calcula solo: el estudiante más todos los familiares capturados arriba.'),campo({k:'motivo',l:'Motivo por el cual solicita beca',t:'area'})));
- return out;}
+  campo({k:'personas',l:'Personas que habitan en la vivienda',t:'select',o:opH}),campoFijo('Dependientes económicos',S.d.dep,'Se calcula solo: el estudiante más todos los familiares capturados en Hijos.'),campo({k:'motivo',l:'Motivo por el cual solicita beca',t:'area'})));
+ return secTabs('famT',[['pad','Padre',SP],['mad','Madre',SM],['hij','Hijos',SH],['fam','Familia',SF]]);}
+// Botones de sección dentro de una pestaña: todo se dibuja (para revisar faltantes y comprobantes) pero solo se ve la sección elegida
+function secTabs(key,defs){if(!defs.some(x=>x[0]===S[key]))S[key]=defs[0][0];
+ const tabs=h('div',{class:'ingtabs sect',role:'tablist','data-k':key},defs.map(([id,t])=>h('button',{type:'button',role:'tab',class:'ingtab'+(S[key]===id?' on':''),'data-s':id,'aria-selected':S[key]===id?'true':'false',onclick:()=>secVer(key,id)},h('span',{},t),h('b',{class:'secn'},''))));
+ const blks=defs.map(([id,,kids])=>{const b=h('div',{class:'secblk'+(S[key]===id?'':' oculto'),'data-k':key,'data-s':id},...kids.filter(Boolean));let tm;['input','change'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(tm);tm=setTimeout(secCuenta,250);}));return b;});
+ requestAnimationFrame(()=>{const hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px');secCuenta();});
+ return[tabs,...blks];}
+function secVer(key,id){S[key]=id;save();document.querySelectorAll('#m .sect[data-k="'+key+'"] .ingtab').forEach(b=>{const on=b.dataset.s===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+ document.querySelectorAll('#m .secblk[data-k="'+key+'"]').forEach(b=>b.classList.toggle('oculto',b.dataset.s!==id));
+ const t=document.querySelector('#m .secblk[data-k="'+key+'"][data-s="'+id+'"]'),hd=document.querySelector('header'),tb=document.querySelector('#m .sect[data-k="'+key+'"]');if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-(tb?tb.offsetHeight:0)-8});}
+function secCuenta(){document.querySelectorAll('#m .secblk').forEach(b=>{const n=faltantes(b,true).length,btn=document.querySelector('#m .sect[data-k="'+b.dataset.k+'"] .ingtab[data-s="'+b.dataset.s+'"] .secn');if(btn){btn.textContent=n?'Faltan '+n:'✓ Completo';btn.classList.toggle('falta',!!n);}});}
 function padre(p,tit){if(!S.d[p+'cap'])S.d[p+'cap']=CAP[0];capNorm(S.d,p);const quien=p==='p_'?'padre':'madre',cap={k:p+'cap',l:'Situación de'+(p==='p_'?'l padre':' la madre'),t:'select',o:CAPO(p),re:1};
  const conNom=(d)=>omitido(d,p)&&d[p+'cap']!=='No se tienen sus datos';
  if(omitido(S.d,p))return h('div',{class:'card'},h('h3',{},tit),campo(cap),conNom(S.d)?campo({k:p+'nombre',l:'Nombre completo'+(p==='p_'?' del padre':' de la madre')+' (si se conoce)'}):null,h('p',{class:'nota'},'No se piden más datos de'+(p==='p_'?'l ':' la ')+quien+'. En el reporte aparecerá '+(conNom(S.d)?'su nombre y ':'')+'«'+CAP_TXT[S.d[p+'cap']]+'».'));
@@ -1171,25 +1193,25 @@ function padre(p,tit){if(!S.d[p+'cap'])S.d[p+'cap']=CAP[0];capNorm(S.d,p);const 
  f.push({k:p+'estu',l:'Último grado de estudios',t:'select',o:ESTU,re:1});
  const e=S.d[p+'estu'];if(ESTU_ESP.includes(e))f.push({k:p+'estu_esp',l:'¿En qué son sus estudios? (carrera o especialidad)'});
  const fila=(S.d.fam||[]).find(x=>x.p===(p==='p_'?'Padre':'Madre')),est=estudiaP(S.d,p);
- const ex=est?[h('p',{class:'nota'},'Estudia actualmente (marcado en «¿Alguno de los padres estudia actualmente?»):'),...[{k:p+'est_esc',l:'Escuela donde estudia'},{k:p+'est_niv',l:'Nivel que cursa'},{k:p+'est_beca',l:'¿Cuenta con beca?',t:'select',o:SN,re:1},...(S.d[p+'est_beca']==='Sí'?pct(p+'est'):[])].map(campo)]:[];
+ padEstMig(S.d);const amb=S.d.estudia==='Sí'&&('est_esc' in S.d||'est_niv' in S.d)&&!estudiaP(S.d,'p_')&&!estudiaP(S.d,'m_');
+ const ex=[amb?h('p',{class:'nota mal',role:'alert'},'Ya se había indicado que el padre o la madre estudia'+(S.d.est_esc?' (en '+S.d.est_esc+')':'')+'. Marca «Sí» en quien corresponda; la escuela, el nivel y la beca pasan a su ficha.'):null,
+  campo({k:p+'estudia',l:'¿Estudia actualmente?',t:'select',o:SN,re:1}),...(est?[{k:p+'est_esc',l:'Escuela donde estudia'},{k:p+'est_niv',l:'Nivel que cursa'},{k:p+'est_beca',l:'¿Cuenta con beca?',t:'select',o:SN,re:1},...(S.d[p+'est_beca']==='Sí'?pct(p+'est'):[])].map(campo):[])];
  return h('div',{class:'card'},h('h3',{},tit),f.slice(0,2).map(campo),fila?fs(fila,'e','Edad',EDAD):null,f.slice(2).map(x=>x.nodeType?x:campo(x)),...ex);}
 // ¿Quién de los padres estudia? Antes era una sola pregunta para los dos (estudia + est_*); se conserva y se pasa al que elija la TS.
 const PE_NO='No',PE_P='Sí, el padre',PE_M='Sí, la madre',PE_A='Sí, ambos',PE_OLD={Ninguno:PE_NO,Padre:PE_P,Madre:PE_M,Ambos:PE_A};
 const PEST=(d)=>{const a=!omitido(d,'p_'),b=!omitido(d,'m_');return[PE_NO,...(a?[PE_P]:[]),...(b?[PE_M]:[]),...(a&&b?[PE_A]:[])];};
-const estudiaP=(d,p)=>{const v=PE_OLD[d.pad_est]||d.pad_est||'';return v===PE_A||v===(p==='p_'?PE_P:PE_M);};
-function padEstMig(d){if(!d)return;if(PE_OLD[d.pad_est])d.pad_est=PE_OLD[d.pad_est];
- if(!d.pad_est&&d.estudia==='No')d.pad_est=PE_NO;
- if(d.pad_est&&('est_esc' in d||'est_niv' in d||'est_beca' in d)){const dst=d.pad_est===PE_M?['m_']:d.pad_est===PE_P?['p_']:d.pad_est===PE_A?['p_']:[];
-  dst.forEach(p=>['esc','niv','beca','pct','pct_o'].forEach(k=>{if(d['est_'+k]!==undefined&&!d[p+'est_'+k])d[p+'est_'+k]=d['est_'+k];}));
-  ['esc','niv','beca','pct','pct_o'].forEach(k=>delete d['est_'+k]);}
- if(d.pad_est&&!PEST(d).includes(d.pad_est))d.pad_est=(d.pad_est===PE_A?PEST(d).find(x=>x===PE_P||x===PE_M):'')||'';
- if(d.pad_est)d.estudia=d.pad_est===PE_NO?'No':'Sí';
+const estudiaP=(d,p)=>d[p+'estudia']==='Sí';
+// Estudios actuales: ahora es una pregunta por cada padre (p_estudia / m_estudia). Lo capturado antes se conserva:
+// - «¿Alguno de los padres estudia?» (pad_est) se reparte entre los dos.
+// - La pregunta única de la primera versión (estudia + est_*) pasa al padre o madre que la TS marque con «Sí».
+function padEstMig(d){if(!d)return;const v=PE_OLD[d.pad_est]||d.pad_est||'',ok=(p)=>!omitido(d,p);
+ if(v){const P=v===PE_P||v===PE_A,M=v===PE_M||v===PE_A;if(ok('p_')&&!d.p_estudia)d.p_estudia=P?'Sí':'No';if(ok('m_')&&!d.m_estudia)d.m_estudia=M?'Sí':'No';delete d.pad_est;}
+ else if(d.estudia==='No'){if(ok('p_')&&!d.p_estudia)d.p_estudia='No';if(ok('m_')&&!d.m_estudia)d.m_estudia='No';}
+ ['p_','m_'].forEach(p=>{if(omitido(d,p))delete d[p+'estudia'];});
+ if('est_esc' in d||'est_niv' in d||'est_beca' in d){const q=['p_','m_'].find(p=>d[p+'estudia']==='Sí');
+  if(q){['esc','niv','beca','pct','pct_o'].forEach(k=>{if(d['est_'+k]!==undefined&&!d[q+'est_'+k])d[q+'est_'+k]=d['est_'+k];});['esc','niv','beca','pct','pct_o'].forEach(k=>delete d['est_'+k]);}}
+ const a=d.p_estudia,b=d.m_estudia;if(a==='Sí'||b==='Sí')d.estudia='Sí';else if((a||omitido(d,'p_'))&&(b||omitido(d,'m_'))&&(a||b))d.estudia='No';
  ['p_','m_'].forEach(p=>{if(!estudiaP(d,p))['esc','niv','beca','pct','pct_o'].forEach(k=>delete d[p+'est_'+k]);});}
-function padEstCard(){const d=S.d,old=!d.pad_est&&d.estudia==='Sí';padEstMig(d);
- return h('div',{class:'card'},h('h3',{},'Estudios actuales de los padres'),
-  old?h('p',{class:'nota mal',role:'alert'},'Ya se había contestado que el padre o la madre estudia'+(d.est_esc?' (en '+d.est_esc+')':'')+'. Elige quién de los dos es; la escuela, el nivel y la beca pasan a su ficha.'):null,
-  campo({k:'pad_est',l:'¿Alguno de los padres estudia actualmente?',t:'select',o:PEST(d),re:1}),
-  d.pad_est&&d.pad_est!==PE_NO?h('p',{class:'nota'},'Completa la escuela, el nivel y la beca en la ficha '+(d.pad_est===PE_A?'de cada uno':d.pad_est===PE_P?'del padre':'de la madre')+', arriba.'):null);}
 // ¿Ambos padres trabajan? se deduce de la ocupación de cada uno.
 const NOTRAB=['Desempleado','Se dedica al hogar','Jubilado/pensionado'];
 function ambosDeduce(d){if(omitido(d,'p_')||omitido(d,'m_'))return '';const a=d.p_oc,b=d.m_oc;if(!a||!b)return '';return !NOTRAB.includes(a)&&!NOTRAB.includes(b)?'Sí':'No';}
@@ -1231,9 +1253,17 @@ function otrosUI(p){const k=p+'_otros',A=S.d[k]=S.d[k]||[],w=h('div',{class:'otr
 function bajoOK(msg,seguir){const B=ingBajos(S.d),firma=JSON.stringify(B);if(!B.length||S.d._bajoOK===firma)return true;
  msg.className='errm';msg.replaceChildren(h('b',{},'⚠ Antes de guardar, revisa estos ingresos: son muy bajos.'),...B.map(([l,v])=>h('div',{},l+': '+mx(v)+' al mes')),h('div',{class:'row',style:'gap:8px;margin-top:8px;flex-wrap:wrap'},h('button',{class:'sec',onclick:()=>go(PASOS.findIndex(x=>x.id==='ing'))},'Corregir en Ingresos'),h('button',{class:'pri',onclick:()=>{S.d._bajoOK=firma;save();seguir();}},'Son correctos, guardar')));return false;}
 function bajoCard(B){return h('div',{class:'card alerta-baja',role:'alert'},h('b',{},'⚠ Revisa estos ingresos: son muy bajos'),...B.map(([l,v])=>h('div',{},l+': '+mx(v)+' al mes')),h('p',{class:'nota',style:'margin:6px 0 0'},'Menos de '+mx(ING_BAJO)+' al mes suele ser un error de captura (por ejemplo, faltan ceros). Corrígelo o confírmalo al guardar.'));}
-function ingStep(){const T={im:'Ingresos mensuales',ia:'Ingresos extras anuales',gm:'Egresos mensuales',ga:'Egresos extras anuales'},B=ingBajos(S.d);
- return[h('p',{},'Captura los montos en pesos. Los totales se calculan solos.'),B.length?bajoCard(B):null,docsCard()].filter(Boolean).concat(Object.keys(T).map(p=>{const d=h('details',{},h('summary',{},h('span',{},T[p]),h('span',{id:'sub_'+p},'')),G[p].flatMap(x=>[(GH[p]||{})[x[0]]?h('h4',{class:'rubro'},GH[p][x[0]]):null,dinero(p,x),p==='im'&&x[0]==='variables'?h('div',{style:'width:100%;box-sizing:border-box;overflow:hidden'},campo({k:'im_var_de',l:'¿De quién son los ingresos variables?',t:'select',o:VAR_DE}),campo({k:'im_var_con',l:'Concepto del ingreso variable (por ejemplo: comisiones, ventas, honorarios, propinas)'})):null]).filter(Boolean),OTR[p]?otrosUI(p):null);if(p==='im')d.open=true;return d;}))
- .concat([h('div',{class:'card'},[{k:'cubre',l:'Si presenta déficit, ¿cómo cubre sus gastos?',t:'area'}].map(campo))]);}
+const ING_T=[['im','Ingreso mensual'],['ia','Ingreso anual'],['gm','Egreso mensual'],['ga','Egreso anual']];
+function ingStep(){const T={im:'Ingresos mensuales',ia:'Ingresos extras anuales',gm:'Egresos mensuales',ga:'Egresos extras anuales'},B=ingBajos(S.d);if(!G[S.ingT])S.ingT='im';
+ const bloques={},tabs=h('div',{class:'ingtabs',role:'tablist'},ING_T.map(([p,t])=>h('button',{type:'button',role:'tab',class:'ingtab'+(S.ingT===p?' on':''),'aria-selected':S.ingT===p?'true':'false',onclick:()=>{ingVer(p);}},h('span',{},t),h('b',{id:'sub_'+p},''))));
+ ING_T.forEach(([p])=>{bloques[p]=h('div',{class:'card ingblk'+(S.ingT===p?'':' oculto'),'data-p':p},h('h3',{},T[p]),G[p].flatMap(x=>[(GH[p]||{})[x[0]]?h('h4',{class:'rubro'},GH[p][x[0]]):null,dinero(p,x),p==='im'&&x[0]==='variables'?h('div',{style:'width:100%;box-sizing:border-box;overflow:hidden'},campo({k:'im_var_de',l:'¿De quién son los ingresos variables?',t:'select',o:VAR_DE}),campo({k:'im_var_con',l:'Concepto del ingreso variable (por ejemplo: comisiones, ventas, honorarios, propinas)'})):null]).filter(Boolean),OTR[p]?otrosUI(p):null);});
+ requestAnimationFrame(()=>{const hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px');});
+ return[h('p',{},'Captura los montos en pesos. Los totales se calculan solos.'),B.length?bajoCard(B):null,docsCard(),tabs,...ING_T.map(([p])=>bloques[p]),
+  h('div',{class:'card'},[{k:'cubre',l:'Si presenta déficit, ¿cómo cubre sus gastos?',t:'area'}].map(campo))].filter(Boolean);}
+// Cambia de sección dentro de Ingresos y egresos sin volver a dibujar (lo capturado ya está guardado)
+function ingVer(p,foco){S.ingT=p;save();document.querySelectorAll('#m .ingtab').forEach((b,i)=>{const on=ING_T[i][0]===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+ document.querySelectorAll('#m .ingblk').forEach(b=>b.classList.toggle('oculto',b.dataset.p!==p));
+ if(foco){const i=document.getElementById(foco);if(i){i.scrollIntoView({block:'center'});i.focus();}}else{const t=document.querySelector('#m .ingblk:not(.oculto)'),hd=document.querySelector('header'),tb=document.querySelector('#m .ingtabs');if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-(tb?tb.offsetHeight:0)-8});}}
 const sumF=(a,k)=>(S.d[a]||[]).reduce((t,r)=>t+nD(r,k),0);
 function resStep(){const im=suma('im'),gm=suma('gm'),ia=suma('ia'),ga=suma('ga'),bm=im-gm,ba=ia-ga;
  const nFo=S.d._fotosCasa||0,R=[...PASOS.slice(0,9).map((p,i)=>[p.t,nFalt(i,true)===0,nFalt(i,true),i]),...(OFI||sinFotos()?[]:[['Fotografías',nFo>=3,Math.max(0,3-nFo),PASOS.findIndex(x=>x.id==='fot')]])],todo=VALIDAR?R.every(r=>r[1]):PASOS.slice(0,9).every((p,i)=>nFalt(i)===0);
@@ -1433,7 +1463,7 @@ function marcar(scroll){const m=$('#m');m.querySelectorAll('.bad').forEach(e=>e.
  f.forEach(x=>{x.c.classList.add('bad');const d=x.c.closest('details');if(d)d.open=true;});
  const lst=f.slice(0,8).map(x=>x.etq+(x.msg?' ('+x.msg+')':'')),mas=f.length-lst.length;
  m.querySelector('h2').after(h('div',{class:'avisoF',role:'alert'},h('b',{},(f.length===1?'Falta 1 campo':'Faltan '+f.length+' campos')+' por llenar'+(VALIDAR?'. No puedes avanzar hasta completarlos.':', resaltados en rojo.')),h('ul',{},lst.map(t=>h('li',{},t))),mas>0?h('div',{},'…y '+mas+' más'):null));
- if(scroll){const e=f[0].el;e.scrollIntoView({block:'center',behavior:'smooth'});try{e.focus({preventScroll:true});}catch(_){}}
+ if(scroll){const e=f[0].el,sb=e.closest('.secblk.oculto'),ib=e.closest('.ingblk.oculto');if(sb)secVer(sb.dataset.k,sb.dataset.s);if(ib)ingVer(ib.dataset.p);e.scrollIntoView({block:'center',behavior:'smooth'});try{e.focus({preventScroll:true});}catch(_){}}
  return f.length;}
 function intentar(d){if(d<=S.step){go(d);return;}const j=primerFallo(d);if(j<0){go(d);return;}go(j);verErr=true;marcar(true);}
 ['input','change'].forEach(ev=>document.addEventListener(ev,()=>{if(verErr)setTimeout(()=>marcar(false),0);}));
