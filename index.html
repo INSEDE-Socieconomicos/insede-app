@@ -134,6 +134,12 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 .campo.pend>label::after,.mon.pend>label::after{content:' · Falta';font-size:11px;font-weight:700;letter-spacing:.2px}
 .campo.pend input:not([type=checkbox]),.campo.pend select,.campo.pend textarea,.mon.pend .pre input{border-color:var(--bad,#c93b3b);border-style:dashed}
 .campo.pend:has(input[type=checkbox]){box-shadow:inset 3px 0 0 var(--bad,#c93b3b);padding-left:8px}
+
+.cmpts{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-top:4px}
+.cmpts .cmp-row{font-size:14px;margin-bottom:4px}
+.cmp-ok{color:var(--ok,#1b7a43);font-weight:700;margin:6px 0 0}
+.cmp-info{color:var(--az);font-weight:600;margin:6px 0 0}
+.cmp-mal{color:var(--bad,#c93b3b);font-weight:600;margin:6px 0 0}
 </style></head><body>
 <header><div class="top"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="447.42 53.80 399.38 354.71" aria-hidden="true">
 
@@ -157,7 +163,7 @@ const BGR=['N/A','Preescolar','Primaria','Secundaria','Bachillerato','Carrera t�
 const L=(s)=>s.split(';').map(x=>x.split('|'));
 const ING_M=L('padre|Ingreso del padre;madre|Ingreso de la madre;variables|Ingresos variables al mes, promedio;vales|Vales de despensa;bonos|Premios o bonos;pension|Pensión o ayuda económica del padre;rentas|Rentas;ayuda|Ayuda de familiares;otros|Otro(s)');
 const ING_A=L('aguinaldo|Aguinaldo;fondo|Fondo de ahorro;utilidades|Reparto de utilidades;decl|Declaración anual (devolución de impuestos);otro|Otro(s)');
-const GAS_M=L('col_sol|Colegiatura del solicitante;col_her|Colegiatura de hermanos;col_pad|Colegiatura del padre o la madre;extra|Actividades extraescolares;diario|Gasto diario escolar;hip_hab|Pago de hipoteca de la casa que habitan;hip_no|Pago de hipoteca de la casa que no habitan;renta|Renta;agua|Agua;luz|Luz;gas|Gas;tel|Telefonía, cable e internet;strm|Streaming;cel|Celulares;fresco|Alimentos frescos y perecederos (gasto mensual);alim|Despensa y supermercado (gasto mensual);mant|Cuotas de mantenimiento;dom|Servicio doméstico;gaso|Gasolina o transporte;auto|Crédito automotriz;sauto|Seguro de automóvil;imss|IMSS;imp|Impuestos;caja|Fondo o caja de ahorro;ded|Deducciones nominales;tarj|Tarjetas de crédito;prest|Préstamos;med|Atención médica;psi|Atención psicológica;diver|Diversión y descanso;apoyo|Apoyo a familiares;palim|Pensión alimenticia;ropa|Ropa y calzado;sgmm|SGMM (seguro de gastos médicos mayores);svida|Seguro de vida;seg|Otros seguros;aho|Ahorro');
+const GAS_M=L('col_sol|Colegiatura del solicitante;col_her|Colegiatura de hermanos;col_pad|Colegiatura del padre o la madre;extra|Actividades extraescolares;diario|Gasto diario escolar;hip_hab|Pago de hipoteca de la casa que habitan;hip_no|Pago de hipoteca de la casa que no habitan;renta|Renta;agua|Agua;luz|Luz;gas|Gas;tel|Telefonía, cable e internet;strm|Streaming;cel|Celulares;fresco|Alimentos frescos y perecederos (gasto mensual);alim|Despensa y supermercado (gasto mensual);mant|Cuotas de mantenimiento;dom|Servicio doméstico;gaso|Gasolina o transporte;auto|Crédito automotriz;sauto|Seguro de automóvil;imss|IMSS;imp|Impuestos;caja|Fondo o caja de ahorro;ded|Deducciones nominales;tarj|Tarjetas de crédito;prest|Préstamos;med|Gastos médicos, psicológicos y de terapias;diver|Diversión y descanso;apoyo|Apoyo a familiares;palim|Pensión alimenticia;ropa|Ropa y calzado;sgmm|SGMM (seguro de gastos médicos mayores);svida|Seguro de vida;seg|Otros seguros;aho|Ahorro');
 const GAS_A=L('insc|Inscripciones y cuotas;util|Útiles y uniformes;pred|Predial y agua;mto|Mantenimiento de casa o auto;sauto|Seguro de auto;ref|Refrendo de auto;sgmm|SGMM (seguro de gastos médicos mayores);svida|Seguro de vida;rop|Ropa;reg_nav|Regalos navideños;reg_cum|Regalos de cumpleaños;vac|Vacaciones');
 // Rubros (encabezados) dentro de Ingresos y egresos
 const GH={gm:{col_sol:'Educación',hip_hab:'Casa',gaso:'Automóvil',imss:'Nómina',tarj:'Deudas',med:'Extra'},ga:{insc:'Educación',pred:'Casa y auto',sgmm:'Salud y seguros',rop:'Personales y familia'}};
@@ -267,7 +273,7 @@ const AUTOIE=()=>{const d=S.d,n=(x,k)=>nD(x||{},k),su=(a,k,f)=>(d[a]||[]).filter
   ['gm_hip_no',d.b_otro==='Sí'&&d.b_ostatus==='Propia pagando'?n(d,'b_opago'):0,'Bienes · Otros inmuebles (pago mensual)'],
   ['im_rentas',d.b_otro==='Sí'&&d.b_orenta==='Sí'?n(d,'b_orenta_m'):0,'Bienes · Otros inmuebles (renta que recibe)'],
   ['gm_auto',veh.filter(v=>v.est==='Propio financiamiento'||v.est==='Arrendado').reduce((t,v)=>t+n(v,'pm'),0),'Bienes · Vehículos (mensualidades)'],
-  ['gm_med',(d.s_hay==='Sí'?su('enf','cs'):0)+enfA,'Enfermedades o condición · Costo mensual'],
+  ['gm_med',(d.s_hay==='Sí'?su('enf','cs'):0)+enfA+nD(d,'gm_psi'),'Enfermedades o condición · Costos mensuales de enfermedades, condiciones y terapias'+(nD(d,'gm_psi')>0?' (incluye $'+f2(nD(d,'gm_psi'))+' de atención psicológica capturada antes)':'')],
   ['gm_col_sol',AL.reduce((t,a)=>t+n(a,'col_mens'),0),famModo()?'Familia · Colegiaturas de los '+AL.length+' alumnos (en el reporte de cada uno se separa la suya)':'Familia · Colegiatura mensual'],
   ['gm_col_her',HO.reduce((t,r)=>t+n(r,'col'),0),'Hermanos sin estudio (en este colegio y en otra escuela)'],
   ['gm_tarj',d.cred_hay==='Sí'?su('cred','ab'):0,'Créditos · Abonos mensuales'],
@@ -357,6 +363,39 @@ const CRIT='Criterios de referencia: gastos mayores que los ingresos; margen men
    si el dictamen de los datos y el de la trabajadora social no coinciden, el estudio se marca para revisión de la oficina ---------- */
 const BASICOS={'Alimentación':['alim','fresco'],'Vivienda y servicios básicos':['hip_hab','renta','mant','luz','agua','gas'],'Educación de los hijos':['col_sol','col_her','col_pad','diario'],'Salud':['med','psi','seg','imss','sgmm','svida'],'Transporte':['gaso','sauto']};
 const COMPROMISOS=['hip_no','auto','tarj','prest'],OBLIG=['imp','ded'];
+// Lee la conclusión libre de la TS: si dice que la familia acredita o no una limitación económica real
+function concTxt(t){const x=' '+String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')+' ';
+ const neg=/\bno (se )?(acredita|acreditan|comprueba|comprueban|presenta|presentan|existe|hay|se observa|observa|cuenta(n)? con|tiene(n)?|muestra(n)?)\b[^.]{0,60}(limitacion|necesidad|carencia)|\bsin (una )?(limitacion|necesidad)|no (la )?(requiere|necesita)(n)? (la )?beca|no es candidat/.test(x);
+ const pos=!neg&&(/\b(si )?(acredita|acreditan|comprueba|comprueban|presenta|presentan|existe|hay|se observa|observa|cuenta(n)? con|tiene(n)?|muestra(n)?)\b[^.]{0,60}(limitacion|necesidad|carencia)|(requiere|necesita)(n)? (la |el )?(beca|apoyo)|es candidat/.test(x));
+ const ind=/\bno (se )?(logra(n)?|logro|puede|pudo|es posible|fue posible|cuenta con elementos para) (determinar|establecer|comprobar|acreditar|definir|concluir)|\bindetermin|\bno (hay|se cuenta con) (informacion|elementos|datos) suficientes/.test(x);
+ return{v:ind?'indet':neg?false:pos?true:null,x,estilo:/estilo|nivel de vida|no (coincide|corresponde|concuerda)|incongruen|no es congruente/.test(x),docs:/document|comprobante|respuesta|inconsisten|contradic|no (presento|presentaron|entrego|entregaron)/.test(x)};}
+// Compara la conclusión de la TS con el análisis de los datos del estudio
+function compConc(d){const t=String(d.o_ccl||'').trim(),V=valoracion(d),c=concTxt(t),av=[];
+ if(!t)return{V,c,vacio:true,av};
+ if(c.v==='indet'){const ok=[],im=sD(d,'im'),gm=sD(d,'gm'),nV=d.b_veh==='Sí'?(d.veh_l||[]).filter(v=>v&&Object.values(v).some(Boolean)).length||parseInt(d.b_vn)||0:0,sen=[];
+   if(nV)sen.push(nV===1?'1 vehículo':nV+' vehículos');if(nD(d,'gm_dom')>0)sen.push('servicio doméstico');if(d.vac_veces&&d.vac_veces!=='Ninguna')sen.push('vacaciones ('+d.vac_veces+')');if(d.b_otro==='Sí')sen.push('otro inmueble');
+   const col=nD(d,'gm_col_sol')+nD(d,'gm_col_her')+nD(d,'gm_col_pad');if(col>0)sen.push('colegiaturas por $'+f2(col)+' al mes');
+   if(!c.estilo&&!c.docs)av.push('Indicas que no se logra determinar la limitación económica. Explica brevemente el motivo (por ejemplo: el estilo de vida no coincide con los ingresos, o hay inconsistencias en documentos o respuestas).');
+   if(c.estilo){if(gm>im&&im>0)ok.push('Los datos respaldan tu observación: los egresos ($'+f2(gm)+') superan los ingresos reportados ($'+f2(im)+')'+(sen.length?'; además hay '+sen.join(', '):'')+'.');
+    else if(sen.length)ok.push('Los ingresos reportados ($'+f2(im)+') cubren los egresos ($'+f2(gm)+'), pero hay señales de nivel de vida que respaldan tu observación: '+sen.join(', ')+'.');
+    else av.push('Con los montos capturados, los ingresos ($'+f2(im)+') cubren los egresos ($'+f2(gm)+') y no hay bienes o gastos que lo contradigan. Anota qué observaste del estilo de vida (bienes, gastos, vivienda) para que la oficina lo entienda.');}
+   if(c.docs){const D_=docsDe(d),n=D_.req.length,e=D_.ent.length;if(n&&e<n)ok.push('Coincide con los comprobantes: '+(e===1?'se entregó ':'se entregaron ')+e+' de '+n+'.');
+    else av.push(n?'Se entregaron todos los comprobantes ('+e+' de '+n+'). Indica en qué documento o respuesta estuvo la inconsistencia.':'No hay comprobantes registrados en Ingresos y egresos. Indica en qué documento o respuesta estuvo la inconsistencia.');}
+   return{V,c,vacio:false,av,ok,indet:true};}
+ if(c.v===null)av.push('No se identifica en tu conclusión si la familia acredita o no una limitación económica real (o si no se logra determinar). Menciónalo.');
+ else if(V.acredita!==null&&c.v!==V.acredita)av.push('Tu conclusión dice que la familia '+(c.v?'sí':'no')+' acredita una limitación económica real, pero el análisis de los datos indica que '+(V.acredita?'sí':'no')+'. Revisa ingresos y egresos o explica la razón.');
+ if(/\bdeficit\b|no (les )?alcanza|gastan mas de lo que (ganan|ingresan)/.test(c.x)&&V.bm>=0)av.push('Mencionas déficit, pero con los montos capturados la familia tiene superávit mensual de $'+f2(V.bm)+'.');
+ if(/\bsuperavit\b|(les )?alcanza (bien|para)|solvente/.test(c.x)&&!/no (les )?alcanza/.test(c.x)&&V.bm<0)av.push('Mencionas que el ingreso alcanza, pero con los montos capturados hay déficit mensual de $'+f2(Math.abs(V.bm))+'.');
+ if(/sin deudas|no tiene(n)? deudas|no cuenta(n)? con (creditos|deudas)/.test(c.x)&&V.comp>0)av.push('Mencionas que no tienen deudas, pero hay $'+f2(V.comp)+' al mes en créditos y deudas capturados.');
+ return{V,c,vacio:false,av};}
+function compConcUI(){const d=S.d,r=compConc(d),box=h('div',{class:'cmpts'});
+ const A=r.V.acredita,dic=A===true?'Sí acredita una limitación económica real':A===false?'No acredita una limitación económica real':'Sin datos suficientes';
+ box.append(h('div',{class:'cmp-row'},h('b',{},'Análisis de los datos: '),dic),r.V.razon?h('p',{class:'nota'},r.V.razon):null);
+ if(r.vacio)box.append(h('p',{class:'nota'},'Escribe tu conclusión para compararla con el análisis.'));
+ else if(r.indet){box.append(h('p',{class:'cmp-info'},'Tu conclusión: no se logra determinar la limitación económica. El estudio llegará a la oficina marcado para revisión.'),...(r.ok||[]).map(a=>h('p',{class:'cmp-ok'},'✓ '+a)),...r.av.map(a=>h('p',{class:'cmp-mal',role:'alert'},'⚠ '+a)));}
+ else if(!r.av.length)box.append(h('p',{class:'cmp-ok'},'✓ Tu conclusión es coherente con los datos del estudio.'));
+ else box.append(...r.av.map(a=>h('p',{class:'cmp-mal',role:'alert'},'⚠ '+a)));
+ return box;}
 function valoracion(d){const $=(n)=>'$'+f2(Math.abs(Math.round(n))).replace(/\.00$/,''),g=(k)=>nD(d,'gm_'+k),sm=(ks)=>ks.reduce((t,k)=>t+g(k),0),low=(t)=>String(t||'').trim(),min=(t)=>low(t).charAt(0).toLowerCase()+low(t).slice(1);
  const im=sD(d,'im'),gm=sD(d,'gm'),ia=sD(d,'ia'),ga=sD(d,'ga'),bm=im-gm,bAn=bm*12+ia-ga;
  const out={acredita:null,dictamen:'',razon:'',temas:[],pies:{gasto:[],ingreso:[],destino:[],noInd:[]},barras:{mes:[],anio:[]},destinoTxt:''};
@@ -369,7 +408,8 @@ function valoracion(d){const $=(n)=>'$'+f2(Math.abs(Math.round(n))).replace(/\.0
  const calc=im>0?(basico+obl>im*0.95||(pc>0&&pc<4500)):null;   // sin las deudas ni los gastos de elección, ¿alcanza para lo básico?
  const DIC=(v)=>v===true?'Acredita una limitación económica real':v===false?'No acredita una limitación económica real':'Sin información suficiente para dictaminar';
  /* Dictamen de la trabajadora social: el que ella elige en Evaluación de la entrevista */
- const tsV=/^Acredita/.test(d.o_dic||'')?true:/^No acredita/.test(d.o_dic||'')?false:pos?true:neg?false:null;   // lo elige la TS en Evaluación (ya no se deduce de la situación económica)
+ const ct=concTxt(d.o_ccl),tv=ct.v==='indet'?null:ct.v,tsV=ct.v==='indet'?null:tv!==null?tv:/^Acredita/.test(d.o_dic||'')?true:/^No acredita/.test(d.o_dic||'')?false:pos?true:neg?false:null;   // la conclusión que escribe la TS (o la respuesta de versiones anteriores)
+ out.bm=bm;out.comp=comp;
  /* Gráficas */
  out.pies.gasto=Object.keys(RUB).map(n=>[n,sm(RUB[n])+(n==='Otros'?sumOt(d,'gm'):0)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
  out.pies.ingreso=G.im.map(x=>[x[0]==='variables'?varLbl(d):x[1],nD(d,'im_'+x[0])]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
@@ -409,7 +449,7 @@ function valoracion(d){const $=(n)=>'$'+f2(Math.abs(Math.round(n))).replace(/\.0
  const esencial=basico-sm(['col_sol','col_her','col_pad','diario'])+obl;
  /* Dictamen de los datos: después de lo indispensable (sin colegiaturas), ¿le alcanza para pagar las colegiaturas? o ingreso por persona muy bajo */
  out.acredita=im>0?(im-esencial<colH||(pc>0&&pc<4500)):calc;out.dictamen=DIC(out.acredita);
- out.cap=im-esencial;out.colH=colH;out.ts={acredita:tsV,dictamen:DIC(tsV)};out.difiere=tsV!==null&&out.acredita!==null&&tsV!==out.acredita;
+ out.cap=im-esencial;out.colH=colH;out.ts={acredita:tsV,dictamen:ct.v==='indet'?'No se logra determinar la limitación económica':DIC(tsV),indet:ct.v==='indet'};out.difiere=ct.v==='indet'||(tsV!==null&&out.acredita!==null&&tsV!==out.acredita);
  if(im>0)cons.push(im-esencial>0?'Lo que queda después de lo indispensable: una vez cubiertos alimentación, vivienda, servicios, salud, transporte e impuestos, les quedan '+$(im-esencial)+' al mes.':'Lo indispensable ya rebasa sus ingresos: antes de pagar colegiaturas les faltan '+$(esencial-im)+' al mes para alimentación, vivienda, servicios, salud, transporte e impuestos.');
  const noInd=(g('diver')+g('strm')+g('dom'))*12+nD(d,'ga_vac')+nD(d,'ga_reg_nav')+nD(d,'ga_reg_cum')+sumOt(d,'ga');
  if(noInd>0)cons.push('Gastos de segunda necesidad: al mes destinan cerca de '+$(noInd/12)+' (alrededor de '+$(noInd)+' al año) a vacaciones, diversión, servicio doméstico y otros gastos que no son de primera necesidad.');
@@ -618,7 +658,7 @@ function modelo(d,fecha){frescoMig(d);dispMig(d);capNorm(d,'p_');capNorm(d,'m_')
  if(g('r_act')==='Sí'){if(acts.length)acts.forEach((r,i)=>rec.push(['Actividad '+(i+1),fa(r)]));else if(g('r_act_d'))rec.push(['¿Cuáles actividades?',g('r_act_d')],['Costo mensual',mon(g('r_costo'))]);}
  const her=(g('her_otr_hay')==='Sí'?d.her_otr||[]:[]).filter(r=>r.act==='Sí'&&(r.a||nD(r,'c')));{const ah=[...(d.acts_her||[]),...HC(d).filter(r=>r.act==='Sí'&&(r.a||nD(r,'c')))];if(ah.length){rec.push(['Actividades de hermanos en este colegio','Sí']);ah.forEach(r=>rec.push([r.n||'Hermano',fa(r)]));}}if(her.length){rec.push(['Actividades de hermanos en otra escuela','Sí']);her.forEach(r=>rec.push([(r.n||'Hermano'),fa(r)]));}
  const vac=lst(vacL(d)).map((r,i)=>[r.p||'',r.d||'',r.f||(i===0?d.vac_veces||'':''),nD(r,'c')]);
- const obs={ent:[['Disponibilidad para la programación de la visita',g('o_antes')],['Actitud durante la entrevista',g('o_desp')],['Tenían preparados todos los documentos',g('o_docs')],['Interés y compromiso con la solicitud de beca',g('o_int')],['La entrevista se realizó con',g('o_con')]],res:[['A) Calidad de beca actual',g('o_cb')],['B) Situación económica',g('o_se')],['C) Promedio del solicitante',g('o_pr')],['Dictamen de la trabajadora social',g('o_dic')]],concl:[['Aspecto familiar',g('o_cf')],['Aspecto socioeconómico',g('o_cs')],['Limitación económica',g('o_cl')]]};
+ const obs={ent:[['Disponibilidad para la programación de la visita',g('o_antes')],['Actitud durante la entrevista',g('o_desp')],['Tenían preparados todos los documentos',g('o_docs')],['Interés y compromiso con la solicitud de beca',g('o_int')],['La entrevista se realizó con',g('o_con')]],res:[['A) Calidad de beca actual',g('o_cb')],['B) Situación económica',g('o_se')],['C) Promedio del solicitante',g('o_pr')],['Conclusión de la trabajadora social',g('o_ccl')||g('o_dic')]],concl:[['Aspecto familiar',g('o_cf')],['Aspecto socioeconómico',g('o_cs')],['Limitación económica',g('o_cl')]]};
  return{an:analisis(d),va:valoracion(d),rs:resumen(d),viv,compar,otrob,mobi,veh,salud,cred,aho,rec,vac,obs,clave:g('clave_estudio'),ts:g('clave_ts'),nombre:g('nombre'),colegio:g('colegio'),ciclo:g('ciclo'),nivel:g('nivel'),grado:g('grado'),fecha:(()=>{const dt=new Date(fecha||Date.now());return fechaL(dt)+', '+horaL(dt);})(),sol,esc,fam,famD,padre:pad('p_'),madre:pad('m_'),oth,grupos,cubre:g('cubre'),disp:g('o_antes'),dispCom:g('coment_cita'),docs:(()=>{const req=[],ent=[];Object.keys(DOC_ING).forEach(p=>DOC_ING[p].forEach(k=>{if(nD(d,p+'_'+k)>0){const x=G[p].find(y=>y[0]===k),l=p==='im'&&k==='variables'?varLbl(d):x?x[1]:k;req.push(l);if(d[p+'_'+k+'_doc']==='Sí')ent.push(l);}}));return{req,ent,falt:req.filter(l=>!ent.includes(l))};})(),k:{im,gm,bm:im-gm,ia,ga,ba:ia-ga}};}
 
 /* ---------- XLSX (zip sin compresión, hojas con fórmulas) ---------- */
@@ -1445,7 +1485,10 @@ function recStep(){const d=S.d,re=()=>render();syncHC();syncHO(d);
 function obsStep(){const d=S.d,C=(k,l,t,o,cb)=>cp(d,k,l,t,o,cb);
  return[alumnosCard('obs'),h('div',{class:'card'},h('h3',{},famModo()?'Entrevista (toda la familia)':'Entrevista'),C('o_antes','Disponibilidad para la programación de la visita','select',ACT),campo({k:'coment_cita',l:'Comentario sobre la disponibilidad para la visita',t:'area'}),h('p',{class:'nota',style:'margin:-4px 0 10px'},'La disponibilidad y su comentario aparecen en la primera hoja del reporte.'),C('o_desp','Actitud durante la entrevista','select',DESP),C('o_docs','Tenían preparados todos los documentos','select',DOCS),C('o_int','Interés y compromiso con la solicitud de beca','select',INTE),C('o_con','La entrevista se realizó con','select',ENTR)),
   h('div',{class:'card'},h('h3',{},'Criterios de valoración de beca'+(famModo()?' · '+nomAl(alumnos()[S.d.ai||0],S.d.ai||0):'')),campoFijo('A) Calidad de beca actual',S.d.beca||'—',S.d.beca?'Se toma de Datos del solicitante.':'Elígela en Datos del solicitante.'),C('o_se','B) Situación económica','select',SIT),C('o_pr','C) Promedio del solicitante','dec')),
-  h('div',{class:'card'},h('h3',{},'Dictamen de la trabajadora social'),h('p',{class:'nota'},'Tu conclusión del estudio. Se compara con el análisis de los datos: si no coinciden, la oficina lo revisa antes de aprobarlo.'),C('o_dic','¿La familia acredita una limitación económica real?','select',['Acredita una limitación económica real','No acredita una limitación económica real'])),revOrtCard()];}
+  concCard(),revOrtCard()];}
+function concCard(){const cmp=h('div',{},compConcUI()),c=h('div',{class:'card'},h('h3',{},'Conclusión de la trabajadora social'),h('p',{class:'nota'},'Escribe de forma breve tu conclusión del estudio: si la familia acredita o no una limitación económica real y por qué. Se compara con el análisis de los datos; si no coinciden, la oficina lo revisa antes de aprobarlo.'),
+  campo({k:'o_ccl',l:'Conclusión (texto libre, breve)',t:'area'}),h('h4',{class:'rubro'},'Comparación con el análisis de los datos'),cmp);
+ let tm;c.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>cmp.replaceChildren(compConcUI()),400);});return c;}
 
 // ===== Validación: todos los campos son obligatorios (los montos aceptan 0) =====
 const VALIDAR=false;   // true = todos los campos obligatorios; false = solo los vehículos son obligatorios
