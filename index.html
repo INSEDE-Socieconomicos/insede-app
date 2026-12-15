@@ -1004,7 +1004,7 @@ async function pdf(m){
  const out=[L1('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')],off=[];let pos=out[0].length;
  objs.forEach((o,i)=>{off.push(pos);const a=L1(`${i+1} 0 obj\n`),z=L1('\nendobj\n');out.push(a,o,z);pos+=a.length+o.length+z.length;});
  out.push(L1(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${pos}\n%%EOF\n`));
- return new Blob(out);}
+ return new Blob(out,{type:'application/pdf'});}
 
 /* ---------- Guardado en Google Drive de INSEDE ---------- */
 const GD='Google Drive',CARPETA='INSEDE - Estudios',LSC='insede-drive-carpeta';let MCP=null;const DRV={};
@@ -1320,7 +1320,7 @@ function previaCard(R){const FM=famModo(),falta=R.filter(r=>r[0]!=='Fotografías
  const d=FM?alumnoD(S.d.ai||0):S.d,cc=compConc(d),msg=h('p',{class:'nota',role:'status'});
  const avisos=cc.vacio?[h('p',{class:'cmp-mal'},'⚠ Falta tu conclusión en Evaluación de la entrevista.')]:cc.av.length?[h('p',{class:'cmp-mal'},'⚠ Revisa tu conclusión antes de ver el reporte:'),...cc.av.map(a=>h('p',{class:'nota mal'},'• '+a))]:[h('p',{class:'cmp-ok'},cc.indet?'✓ Tu conclusión indica que no se logra determinar la limitación económica; el reporte lo mostrará así.':'✓ Tu conclusión es coherente con los datos del estudio.')];
  const b=h('button',{class:'pri',style:'width:100%;margin-top:8px',onclick:async()=>{b.disabled=true;msg.textContent='Preparando la vista previa…';
-  try{const m=modelo(JSON.parse(JSON.stringify(d)),new Date().toISOString());m._hojas=2;const blob=await pdf(m),nom='Vista previa '+(d.clave_estudio||'estudio')+'.pdf';
+  try{const m=modelo(JSON.parse(JSON.stringify(d)),new Date().toISOString());m._hojas=2;const blob=new Blob([await pdf(m)],{type:'application/pdf'}),nom='Vista previa '+(d.clave_estudio||'estudio')+'.pdf';
    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/Android/i.test(navigator.userAgent);
    let ok=false;if(!ios&&!andr){const u=URL.createObjectURL(blob),w=window.open(u,'_blank');ok=!!w;setTimeout(()=>URL.revokeObjectURL(u),120000);}
    if(!ok)await (DL||window.DLweb).save({filename:nom,data:blob});msg.textContent='Vista previa lista ✓ (no se guarda ni se envía).';}
