@@ -154,6 +154,7 @@ const OFI=/[?&]oficina=1\b/.test(location.search),LS=OFI?'insede-oficina-v1':'in
 const NIV=['Inicial','Preescolar','Primaria','Secundaria','Bachillerato'],GRA=['1ro.','2do.','3ro.','4to.','5to.','6to.'];
 const BEC=['Nueva','Refrendo en un 25%','Refrendo en un 50%','Refrendo en un 75%','Refrendo en un 100%'];
 const TIPOS=['Nuclear','Extensa','Madre soltera','Padre soltero','Divorciados/separados con pensión','Divorciados/separados sin pensión','Reconstruida','Hijo huérfano de padre','Hijo huérfano de madre'];
+const SIN_SAL=['Se dedica al hogar','Desempleado'];   // ocupaciones sin salario: no se pide ingreso
 const OCUP=['Desempleado','Comerciante','Empleado','Se dedica al hogar','Empresario','Servidor público','Profesionista independiente','Jubilado/pensionado','Otro'];
 const ESTU=['Sin estudios','Preescolar','Primaria','Secundaria','Bachillerato','Carrera técnica','Licenciatura','Maestría','Doctorado'],ESTU_ESP=['Carrera técnica','Licenciatura','Maestría','Doctorado'],SN=['Sí','No'];
 const OCUPF=[...OCUP.slice(0,-1),'Estudiante','Otro'],PAR=['Solicitante','Padre','Madre','Hermano','Hermana','Tutor','Otro'],UNICO=['Solicitante','Padre','Madre'];
@@ -267,7 +268,8 @@ const fm=(v)=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)||!
 /* ---------- Montos que vienen de pestañas anteriores: se llenan solos en Ingresos y egresos ---------- */
 const AUTOIE=()=>{const d=S.d,n=(x,k)=>nD(x||{},k),su=(a,k,f)=>(d[a]||[]).filter(f||(()=>1)).reduce((t,r)=>t+n(r,k),0),nv=isNaN(parseInt(d.b_vn))?5:parseInt(d.b_vn),veh=d.b_veh==='Sí'?(d.veh_l||[]).slice(0,nv):[];
  const AL=famModo()?alumnos():[d],ac=(a)=>a.r_act==='Sí'?(a.r_acts||[]).reduce((t,r)=>t+n(r,'c'),0)+(a.r_acts?0:n(a,'r_costo')):0,HO=[...(d.her_otr_hay==='Sí'?(d.her_otr||[]):[]),...HC(d)],extra=AL.reduce((t,a)=>t+ac(a),0)+HO.filter(r=>r.act==='Sí').reduce((t,r)=>t+n(r,'c'),0),enfA=AL.reduce((t,a)=>t+(a.al_enf_hay==='Sí'?(a.al_enf||[]).reduce((u,r)=>u+n(r,'cs'),0):0),0);
- return[['im_padre',omitido(d,'p_')?0:n(d,'p_ing'),'Familia · Ficha del padre'],['im_madre',omitido(d,'m_')?0:n(d,'m_ing'),'Familia · Ficha de la madre'],
+ const sinIng=(p)=>omitido(d,p)||SIN_SAL.includes(d[p+'oc']);
+ return[['im_padre',sinIng('p_')?0:n(d,'p_ing'),'Familia · Ficha del padre'],['im_madre',sinIng('m_')?0:n(d,'m_ing'),'Familia · Ficha de la madre'],
   ['gm_hip_hab',d.b_status==='Propia pagando'?n(d,'b_pago'):0,'Bienes · Vivienda (pago mensual de la hipoteca)'],
   ['gm_renta',d.b_status==='Rentada'?n(d,'b_renta'):0,'Bienes · Vivienda (renta mensual)'],
   ['gm_hip_no',d.b_otro==='Sí'&&d.b_ostatus==='Propia pagando'?n(d,'b_opago'):0,'Bienes · Otros inmuebles (pago mensual)'],
@@ -989,6 +991,7 @@ async function pdf(m){
   const RH=[0,1].map(r=>Math.min(340,Math.max(0,...FC.slice(r*2,r*2+2).map(f=>cw*f.h/f.w))));
   FC.forEach((f,i)=>{const r=Math.floor(i/2),ch=RH[r],x=30+(i%2)*280,y0=y+(r?RH[0]+14:0),k=Math.min(cw/f.w,ch/f.h),dw=f.w*k,dh=f.h*k;rect(x,y0,cw,ch,BG);
    P.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${(x+(cw-dw)/2).toFixed(2)} ${(H-(y0+(ch-dh)/2)-dh).toFixed(2)} cm /Fp${i} Do Q`);box(x,y0,cw,ch,LN);});}
+ if(m._hojas)pages.splice(m._hojas);
  pages.forEach((p,i)=>{P=p;line(30,812,565,LN);txt(30,823,'La información contenida en este estudio es confidencial y será utilizada exclusivamente para fines de evaluación y asignación de becas.',6.8,false,MU);txt(30,834,'LTS. Samantha Saavedra Sanchez',7,true,MU);txt(565,834,'Generado el '+m.fecha+' · Página '+(i+1)+' de '+pages.length,7,false,MU,'r');});
  // --- ensamblar el PDF ---
  const L1=(s)=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b;},objs=[];
@@ -1235,7 +1238,8 @@ function padre(p,tit){if(!S.d[p+'cap'])S.d[p+'cap']=CAP[0];capNorm(S.d,p);const 
  if(oc==='Empleado')f.push({k:p+'pto',l:'Puesto'});
  if(oc==='Servidor público')f.push({k:p+'dep',l:'Dependencia'},{k:p+'pto',l:'Puesto'});
  if(oc==='Otro')f.push({k:p+'otro',l:'Especifique'});
- f.push(cp(S.d,p+'ing','Ingreso mensual'+(p==='p_'?' del padre':' de la madre'),'money',null,()=>{autoIE();recalc();}),h('p',{class:'nota',style:'margin:-6px 0 8px'},'Pasa solo a Ingresos y egresos.'));
+ if(SIN_SAL.includes(S.d[p+'oc']))f.push(h('p',{class:'nota',style:'margin:-2px 0 8px'},(S.d[p+'oc']==='Desempleado'?'Como está desempleado'+(p==='m_'?'a':'')+', ':'Como se dedica al hogar, ')+'no se pide ingreso. Si tiene algún ingreso propio (ventas, apoyos), captúralo en Ingresos y egresos › Ingreso mensual › Ingresos variables.'));
+ else f.push(cp(S.d,p+'ing','Ingreso mensual'+(p==='p_'?' del padre':' de la madre'),'money',null,()=>{autoIE();recalc();}),h('p',{class:'nota',style:'margin:-6px 0 8px'},'Pasa solo a Ingresos y egresos.'));
  f.push({k:p+'estu',l:'Último grado de estudios',t:'select',o:ESTU,re:1});
  const e=S.d[p+'estu'];if(ESTU_ESP.includes(e))f.push({k:p+'estu_esp',l:'¿En qué son sus estudios? (carrera o especialidad)'});
  const fila=(S.d.fam||[]).find(x=>x.p===(p==='p_'?'Padre':'Madre')),est=estudiaP(S.d,p);
@@ -1311,6 +1315,19 @@ function ingVer(p,foco){S.ingT=p;save();document.querySelectorAll('#m .ingtab').
  document.querySelectorAll('#m .ingblk').forEach(b=>b.classList.toggle('oculto',b.dataset.p!==p));
  if(foco){const i=document.getElementById(foco);if(i){i.scrollIntoView({block:'center'});i.focus();}}else{const t=document.querySelector('#m .ingblk:not(.oculto)'),hd=document.querySelector('header'),tb=document.querySelector('#m .ingtabs');if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-(tb?tb.offsetHeight:0)-8});}}
 const sumF=(a,k)=>(S.d[a]||[]).reduce((t,r)=>t+nD(r,k),0);
+// Vista previa de las 2 primeras hojas del reporte (solo con todos los campos completos)
+function previaCard(R){const FM=famModo(),falta=R.filter(r=>r[0]!=='Fotografías').reduce((t,r)=>t+(r[1]?0:r[2]),0),cd=candado(),listo=!falta&&!cd.length;
+ const d=FM?alumnoD(S.d.ai||0):S.d,cc=compConc(d),msg=h('p',{class:'nota',role:'status'});
+ const avisos=cc.vacio?[h('p',{class:'cmp-mal'},'⚠ Falta tu conclusión en Evaluación de la entrevista.')]:cc.av.length?[h('p',{class:'cmp-mal'},'⚠ Revisa tu conclusión antes de ver el reporte:'),...cc.av.map(a=>h('p',{class:'nota mal'},'• '+a))]:[h('p',{class:'cmp-ok'},cc.indet?'✓ Tu conclusión indica que no se logra determinar la limitación económica; el reporte lo mostrará así.':'✓ Tu conclusión es coherente con los datos del estudio.')];
+ const b=h('button',{class:'pri',style:'width:100%;margin-top:8px',onclick:async()=>{b.disabled=true;msg.textContent='Preparando la vista previa…';
+  try{const m=modelo(JSON.parse(JSON.stringify(d)),new Date().toISOString());m._hojas=2;const blob=await pdf(m),nom='Vista previa '+(d.clave_estudio||'estudio')+'.pdf';
+   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/Android/i.test(navigator.userAgent);
+   let ok=false;if(!ios&&!andr){const u=URL.createObjectURL(blob),w=window.open(u,'_blank');ok=!!w;setTimeout(()=>URL.revokeObjectURL(u),120000);}
+   if(!ok)await (DL||window.DLweb).save({filename:nom,data:blob});msg.textContent='Vista previa lista ✓ (no se guarda ni se envía).';}
+  catch(e){msg.textContent=e&&e.code==='declined'?'Vista previa cancelada.':'No se pudo preparar la vista previa.';}finally{b.disabled=false;}}},'Ver mi reporte (hojas 1 y 2)');
+ b.disabled=!listo;
+ return h('div',{class:'card'},h('h3',{},'Vista previa de tu reporte'),h('p',{class:'nota'},'Revisa las 2 primeras hojas del reporte (datos generales, resumen económico y conclusiones) antes de guardar. No se guarda ni se envía.'),
+  ...(listo?avisos:[h('p',{class:'pen mal'},'Completa todos los campos para ver tu reporte'+(falta?' (faltan '+falta+')':'')+(cd.length?'; también faltan datos de alumnos o hermanos':'')+'.')]),b,msg);}
 function resStep(){const im=suma('im'),gm=suma('gm'),ia=suma('ia'),ga=suma('ga'),bm=im-gm,ba=ia-ga;
  const nFo=S.d._fotosCasa||0,R=[...PASOS.slice(0,9).map((p,i)=>[p.t,nFalt(i,true)===0,nFalt(i,true),i]),...(OFI||sinFotos()?[]:[['Fotografías',nFo>=3,Math.max(0,3-nFo),PASOS.findIndex(x=>x.id==='fot')]])],todo=VALIDAR?R.every(r=>r[1]):PASOS.slice(0,9).every((p,i)=>nFalt(i)===0);
  const fila=(t,v,c)=>h('tr',{},h('td',{},t),h('td',{class:c||''},mx(v)));
@@ -1336,6 +1353,7 @@ const FM=famModo(),AL=FM?alumnos():[],lista=leerE(),snap=JSON.stringify(S.d),yaG
    AL.map((a,i)=>{const fl=[...new Set([...faltaAl(a).map(x=>x.replace(/ \(.*\)$/,'')),!a.clave_estudio&&'clave',!a.nombre&&'nombre',!S.d.o_se&&'situación económica'])].filter(Boolean);
     return h('div',{class:'chk'},h('span',{},h('b',{},(a.clave_estudio||'Sin clave')+' · '),nomAl(a,i),a.o_cb?h('small',{},' · Criterios: '+[a.o_cb,S.d.o_se].filter(Boolean).join(' · ')):null),h('span',{class:fl.length?'pen mal':'ok'},fl.length?'Falta: '+fl.join(', '):'✓ Completo'),h('button',{class:'lnk2',onclick:()=>{cambiarAl(i);go(PASOS.findIndex(p=>p.id==='obs'));}},'Ver criterios'));}))]:[]),
   h('div',{class:'card'},h('h3',{},'Avance'),h('p',{class:'nota'},'Toca una pestaña marcada en rojo para ir a ella: los datos que faltan aparecen resaltados.'),R.map((r,i)=>h('div',r[1]?{class:'chk'}:{class:'chk falta',role:'button',tabindex:'0',onclick:()=>{go(r[3]);verErr=true;window.verTodo=true;marcar(true);}},h('span',{},r[0]),h('span',{class:r[1]?'ok':'pen'},r[1]?'✓ Completo':(r[2]===1?'Falta 1 ›':'Faltan '+r[2]+' ›'))))),
+  previaCard(R),
   h('div',{class:'card'},h('h3',{},'Resumen económico'),h('table',{},fila('Ingresos mensuales',im),fila('Egresos mensuales',gm),fila(bm<0?'Déficit mensual':'Superávit mensual',bm,bm<0?'neg':'pos'),fila('Ingresos anuales',ia),fila('Gastos anuales',ga),fila(ba<0?'Déficit anual':'Superávit anual',ba,ba<0?'neg':'pos'),fila('Deuda total',sumF('cred','mt')),fila('Abono mensual de créditos',sumF('cred','ab')),fila('Ahorro mensual',sumF('aho','ab')),fila('Costo mensual de salud',sumF('enf','cs')))),
   docsCard(),obsCard(),...(OFI?[h('p',{class:'pen'},'Al guardar se regeneran el PDF y el Excel del estudio en Drive. Las fotos de documentos no cambian.'),bg,msg]:[...(window.fotosCard?[fotosCard()]:[]),h('p',{class:'pen'},'Los datos se guardan en este dispositivo y en el Google Drive de INSEDE.'),bg,msg,ae,dv,btn,gl,...(window.driveCard?[driveCard()]:[])])];}
 function obsCard(){const A=analisis(S.d),bl=(t,a)=>a.length?[h('h4',{class:'sub2'},t),h('ul',{class:'obsl'},a.map(x=>h('li',{},x)))]:[];
