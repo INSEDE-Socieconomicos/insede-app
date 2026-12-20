@@ -3,6 +3,23 @@
    - Fotos de documentos (se guardan en el dispositivo)
    - Envío del estudio a Google Drive (carpeta por colegio) */
 
+/* ---------- Modo desarrollador (solo pruebas) ----------
+   Se entra con un usuario de Oficina (validado en el servidor). Trabaja con su propio almacenamiento en este dispositivo,
+   no envía nada al servidor (solo puede leer las copias de los borradores) y nunca toca lo que capturan las TS. */
+const LSDEV = 'insede-dev';
+const DEV = !/[?&]oficina=1\b/.test(location.search) && /[?&]dev=1\b/.test(location.search) && (() => { try { return !!sessionStorage.getItem(LSDEV); } catch (x) { return false; } })();
+const devCred = () => { try { return JSON.parse(sessionStorage.getItem(LSDEV) || 'null'); } catch (x) { return null; } };
+if (DEV) {
+  const f0 = window.fetch.bind(window), LIBRE = /^(borradores|borrador_ver)$/;
+  window.fetch = (u, o) => {
+    const url = String((u && u.url) || u); let ac = '';
+    try { ac = JSON.parse((o && o.body) || '{}').accion || ''; } catch (x) {}
+    if (/script\.google|googleusercontent|googleapis|\/exec\b/.test(url) && !LIBRE.test(ac))
+      return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Modo prueba: no se envía nada al servidor.' }), { headers: { 'Content-Type': 'application/json' } }));
+    return f0(u, o);
+  };
+}
+
 /* ---------- Descargas ---------- */
 window.DLweb = {
   async save({ filename, data }) {
@@ -101,7 +118,7 @@ function fotosCard() {
 }
 
 /* ---------- Envío a Google Drive ---------- */
-const LSD = 'insede-drive-envios', LST = 'insede-drive-codigo';
+const LSD = DEV ? 'insede-dev-envios' : 'insede-drive-envios', LST = 'insede-drive-codigo';
 const envios = () => { try { return JSON.parse(localStorage.getItem(LSD)) || {}; } catch (e) { return {}; } };
 const b64d = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 const urlDrive = () => ((window.INSEDE_CFG || {}).driveUrl || '').trim();
@@ -182,7 +199,7 @@ function driveCard() {
 /* Estudios asignados: 1) clave de la TS, 2) colegio, 3) cargar y elegir. Si es familia, se cargan todos los hermanos juntos */
 window.ASG = { lista: null, ts: '' };
 /* Borradores por estudio: la TS puede cambiar entre sus estudios asignados sin perder lo capturado */
-const LSB = 'insede-borradores';
+const LSB = DEV ? 'insede-dev-borradores' : 'insede-borradores';
 const borradores = () => { try { return JSON.parse(localStorage.getItem(LSB) || '{}'); } catch (x) { return {}; } };
 const clavesDe = (st) => st && st.d ? [st.d.clave_estudio, ...((st.d.alumnos || []).map(a => a.clave_estudio))].filter(Boolean) : [];
 function guardaBorrador() { if (!S.d.clave_asignada || !S.d.clave_estudio) return; const B = borradores(); clavesDe(S).forEach(c => B[c] = S); try { localStorage.setItem(LSB, JSON.stringify(B)); } catch (x) {} }
@@ -410,10 +427,117 @@ function pantallaLogin(msg) {
     h('div', { class: 'lbox' }, lg, h('h2', { id: 'lg_t' }, 'Estudio socioeconómico'),
       h('p', { class: 'nota' }, 'Entra con tu clave de trabajadora social y tu contraseña.'),
       h('label', { for: 'lg_ts' }, 'Clave de trabajadora social'), cl, h('label', { for: 'lg_pw' }, 'Contraseña'), pw, b, m,
-      h('p', { class: 'nota', style: 'margin-top:12px' }, '¿Olvidaste tu contraseña? Pídele a la oficina de INSEDE que te la restablezca.')));
+      h('p', { class: 'nota', style: 'margin-top:12px' }, '¿Olvidaste tu contraseña? Pídele a la oficina de INSEDE que te la restablezca.'),
+      h('button', { class: 'lnk', style: 'margin-top:18px;font-size:12px;opacity:.6', onclick: () => { ov.remove(); devLogin(); } }, 'Modo desarrollador')));
   document.body.append(ov); setTimeout(() => cl.focus(), 50);
 }
-window.addEventListener('load', () => { if (!OFI && !sesionTS()) pantallaLogin(); });
+window.addEventListener('load', () => { if (OFI) return; if (DEV) { devBarra(); return; } if (/[?&]dev=1\b/.test(location.search)) { devLogin(); return; } if (!sesionTS()) pantallaLogin(); });
+
+/* ---------- Respaldo de borradores ----------
+   Copia de solo lectura para que el desarrollador revise los estudios en captura. Va en segundo plano:
+   no cambia nada de lo capturado, y si no hay internet o falla, se intenta después. */
+const LSR = 'insede-respaldo-huella';
+let respT = null, respAndando = false;
+const huella = (t) => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + '.' + t.length; };
+window.respaldoLuego = (ms) => { if (OFI || DEV) return; clearTimeout(respT); respT = setTimeout(respaldar, ms == null ? 45000 : ms); };
+async function respaldar() {
+  if (OFI || DEV || respAndando || !navigator.onLine || !urlDrive()) return;
+  const se = sesionTS(), token = localStorage.getItem(LST); if (!se || !se.ses || !token) return;
+  respAndando = true;
+  try {
+    const todos = {}; Object.entries(borradores()).forEach(([c, st]) => { if (st && st.d && st.d.clave_estudio === c) todos[c] = st; });
+    if (S && S.d && S.d.clave_asignada && S.d.clave_estudio) todos[S.d.clave_estudio] = S;
+    let H = {}; try { H = JSON.parse(localStorage.getItem(LSR) || '{}'); } catch (x) {}
+    for (const [cl, st] of Object.entries(todos)) {
+      const txt = JSON.stringify(st, (k, v) => typeof v === 'string' && v.length > 40000 ? '[archivo omitido: ' + Math.round(v.length / 1024) + ' KB]' : v), hu = huella(txt);
+      if (H[cl] === hu) continue;
+      const r = await fetch(urlDrive(), { method: 'POST', body: JSON.stringify({ accion: 'borrador', token, ses: se.ses, clave: cl, colegio: st.d.colegio || '', alumno: st.d.nombre || '', paso: st.step || 0, estado: txt }) });
+      const j = await r.json(); if (!j.ok) break;
+      H[cl] = hu; try { localStorage.setItem(LSR, JSON.stringify(H)); } catch (x) {}
+    }
+  } catch (x) {} finally { respAndando = false; }
+}
+window.addEventListener('load', () => respaldoLuego(8000));
+window.addEventListener('online', () => respaldoLuego(5000));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && respT) { clearTimeout(respT); respT = null; respaldar(); } });
+
+/* ---------- Pantallas del modo desarrollador ---------- */
+function devLogin(msg) {
+  if (document.getElementById('devLogin')) return;
+  const us = h('input', { id: 'dv_us', type: 'text', autocomplete: 'username', placeholder: 'Usuario de Oficina' }),
+    pw = h('input', { id: 'dv_pw', type: 'password', autocomplete: 'current-password', placeholder: 'Contraseña de desarrollador' }),
+    m = h('p', { class: msg ? 'nota mal' : 'nota', role: 'status' }, msg || '');
+  const salir = () => { location.replace(location.pathname); };
+  const entrar = async () => {
+    const usuario = us.value.trim(), token = pw.value;
+    if (!usuario || !token) { m.className = 'nota mal'; m.textContent = 'Escribe tu usuario y tu contraseña de desarrollador.'; return; }
+    if (!navigator.onLine) { m.className = 'nota mal'; m.textContent = 'Necesitas internet para entrar.'; return; }
+    m.className = 'nota'; m.textContent = 'Verificando…'; b.disabled = true;
+    try {
+      const r = await fetch(urlDrive(), { method: 'POST', body: JSON.stringify({ accion: 'borradores', token, usuario }) }), j = await r.json();
+      if (!j.ok) throw new Error(j.error === 'dev' ? 'Usuario o contraseña de desarrollador incorrectos.' : (j.error || 'No se pudo entrar.'));
+      sessionStorage.setItem(LSDEV, JSON.stringify({ usuario, token })); location.replace(location.pathname + '?dev=1');
+    } catch (err) { m.className = 'nota mal'; m.textContent = err.message || 'No se pudo entrar.'; b.disabled = false; }
+  };
+  const b = h('button', { class: 'sec add', style: 'width:100%', onclick: entrar }, 'Entrar al modo prueba');
+  [us, pw].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); }));
+  const ov = h('div', { id: 'devLogin', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dv_t' },
+    h('div', { class: 'lbox' }, h('h2', { id: 'dv_t' }, 'Modo desarrollador'),
+      h('p', { class: 'nota' }, 'Solo para pruebas. Puedes revisar copias de los estudios en captura; nada se envía ni cambia lo que capturan las TS.'),
+      h('label', { for: 'dv_us' }, 'Usuario de Oficina'), us, h('label', { for: 'dv_pw' }, 'Contraseña de desarrollador'), pw, b, m,
+      h('button', { class: 'lnk', style: 'margin-top:12px', onclick: salir }, 'Cancelar')));
+  document.body.append(ov); setTimeout(() => us.focus(), 50);
+}
+function devSalir() {
+  if (!confirm('¿Salir del modo prueba? Se borra la copia de prueba de este dispositivo.')) return;
+  try { sessionStorage.removeItem(LSDEV); localStorage.removeItem(LS); localStorage.removeItem(LSB); localStorage.removeItem(LSD); } catch (x) {}
+  location.replace(location.pathname);
+}
+function devBarra() {
+  const c = devCred() || {};
+  document.body.classList.add('devmode');
+  document.body.prepend(h('div', { id: 'devBar', role: 'status' },
+    h('b', {}, 'MODO PRUEBA'), h('span', {}, ' · ' + (c.usuario || '') + ' · nada se envía'),
+    h('span', { class: 'dvb' }, h('button', { onclick: devLista }, 'Borradores'), h('button', { onclick: devSalir }, 'Salir'))));
+}
+async function devAPI(accion, extra) {
+  const c = devCred() || {};
+  const r = await fetch(urlDrive(), { method: 'POST', body: JSON.stringify(Object.assign({ accion, token: c.token, usuario: c.usuario }, extra || {})) }), j = await r.json();
+  if (!j.ok) throw new Error(j.error === 'dev' ? 'La sesión de desarrollador ya no es válida. Sal y vuelve a entrar.' : j.error === 'codigo' || j.error === 'usuario' ? 'La sesión de Oficina ya no es válida. Sal y vuelve a entrar.' : (j.error || 'Error del servidor'));
+  return j;
+}
+async function devLista() {
+  const viejo = document.getElementById('devList'); if (viejo) viejo.remove();
+  const cuerpo = h('div', {}, h('p', { class: 'nota' }, 'Cargando…'));
+  const ov = h('div', { id: 'devList', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dl_t' },
+    h('div', { class: 'lbox', style: 'max-width:640px;text-align:left' },
+      h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' }, h('h2', { id: 'dl_t', style: 'margin:0' }, 'Borradores de las TS'), h('button', { class: 'lnk', onclick: () => ov.remove() }, 'Cerrar')),
+      h('p', { class: 'nota' }, 'Copias de solo lectura. Al abrir una, se carga en este dispositivo para revisarla; la de la TS no cambia.'), cuerpo));
+  document.body.append(ov);
+  try {
+    const L = (await devAPI('borradores')).borradores || [];
+    cuerpo.textContent = '';
+    if (!L.length) { cuerpo.append(h('p', { class: 'nota' }, 'Todavía no hay copias. Aparecen cuando cada TS abre la app actualizada.')); return; }
+    const pasos = (typeof PASOS !== 'undefined') ? PASOS : [];
+    const grupos = {}; L.forEach(x => (grupos[x.ts || 'Sin TS'] = grupos[x.ts || 'Sin TS'] || []).push(x));
+    Object.keys(grupos).sort().forEach(ts => {
+      cuerpo.append(h('h3', { style: 'margin:14px 0 6px' }, ts));
+      grupos[ts].forEach(x => {
+        const pa = pasos[x.paso] ? (pasos[x.paso].t || pasos[x.paso].id || '') : '';
+        cuerpo.append(h('div', { class: 'card', style: 'margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px' },
+          h('div', {}, h('b', {}, x.clave), ' · ' + (x.alumno || ''), h('br'), h('small', {}, [x.colegio, x.estatus && 'Estatus: ' + x.estatus, 'Copia: ' + x.fecha, pa && 'Paso: ' + pa].filter(Boolean).join(' · '))),
+          h('button', { class: 'sec', onclick: () => devAbrir(x.clave, ov) }, 'Abrir copia')));
+      });
+    });
+  } catch (err) { cuerpo.textContent = ''; cuerpo.append(h('p', { class: 'nota mal' }, err.message)); }
+}
+async function devAbrir(clave, ov) {
+  try {
+    const st = JSON.parse((await devAPI('borrador_ver', { clave })).estado);
+    if (!st || !st.d) throw new Error('La copia está vacía.');
+    st.d.fam = st.d.fam || [{}]; S = st; save(); if (ov) ov.remove(); go(Math.min(S.step || 0, (typeof PASOS !== 'undefined' ? PASOS.length - 1 : 0)));
+  } catch (err) { alert('No se pudo abrir: ' + err.message); }
+}
 
 /* ---------- Modificación en oficina ----------
    La app de Oficina abre esta app dentro de una ventana (?oficina=1) y le pasa los datos del estudio.
